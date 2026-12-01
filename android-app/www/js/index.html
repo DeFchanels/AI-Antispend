@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AntiSpend — Финансовый радар</title>
+  <script src="./js/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #192442;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --danger: #f87171;
+      --border: rgba(148, 163, 184, 0.16);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 85% 0%, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding:
+        max(18px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(36px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .topbar h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+
+    .source-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar, .card, .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .sidebar { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .sidebar-title { font-size: 15px; font-weight: 600; margin: 0; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; color: var(--muted); }
+    .file-input-hidden { display: none; }
+
+    .file-picker {
+      width: 100%;
+      min-height: 44px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .file-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+    .file-picker-action { color: var(--accent); font-size: 13px; font-weight: 600; flex-shrink: 0; }
+
+    input[type="number"], select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    button {
+      width: 100%;
+      min-height: 46px;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.98); opacity: 0.9; }
+    .btn-primary { background: var(--accent); color: #061326; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+    .error { color: var(--danger); font-size: 13px; min-height: 16px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi { padding: 14px; }
+    .kpi .k-label { font-size: 12px; color: var(--muted); }
+    .kpi .k-value { font-size: 20px; font-weight: 700; margin-top: 5px; }
+    .kpi .k-value.accent, .kpi .k-value.income { color: var(--green); }
+
+    .card { padding: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+    .chart-wrap { position: relative; height: 220px; width: 100%; }
+
+    .chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .finding-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .finding-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .finding-meta { min-width: 0; flex: 1; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+    .badge.income { color: var(--green); background: rgba(34, 197, 94, 0.14); }
+
+    .merchant { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+    .reason { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .amounts { text-align: right; flex-shrink: 0; }
+    .spent-red { font-size: 15px; font-weight: 700; color: var(--danger); }
+    .income-green { font-size: 15px; font-weight: 700; color: var(--green); }
+    .saving-hint { font-size: 12px; color: var(--green); margin-top: 3px; }
+    .empty-state { color: var(--muted); font-size: 13.5px; text-align: center; padding: 20px 0; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <h1>AntiSpend</h1>
+        <p>Поиск регулярных списаний, мелкого шума, импульсивных трат и поступлений</p>
+      </div>
+      <div class="source-pill" id="sourcePill">Файл не выбран</div>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <h2 class="sidebar-title">Параметры и файл</h2>
+
+        <div class="field">
+          <label>CSV-выписка</label>
+          <input type="file" id="csvFile" accept=".csv,text/csv" class="file-input-hidden" />
+          <div class="file-picker" id="filePickerBtn">
+            <span class="file-picker-name" id="fileNameLabel">Файл не выбран</span>
+            <span class="file-picker-action">Выбрать файл</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sepSelect">Разделитель колонок</label>
+          <select id="sepSelect">
+            <option value=",">Запятая (,)</option>
+            <option value=";">Точка с запятой (;)</option>
+            <option value="&#9;">Табуляция</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="minSubOcc">Минимум повторов для подписки</label>
+          <input type="number" id="minSubOcc" value="3" min="2" max="12" />
+        </div>
+
+        <div class="field">
+          <label for="maxSmallAmt">Потолок мелкой траты (₽)</label>
+          <input type="number" id="maxSmallAmt" value="350" min="50" step="50" />
+        </div>
+
+        <div class="field">
+          <label for="minSpikeAmt">Порог крупного платежа (₽)</label>
+          <input type="number" id="minSpikeAmt" value="3000" min="500" step="500" />
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn-primary" id="analyzeBtn">Анализировать файл</button>
+          <button class="btn-secondary" id="demoBtn">Сгенерировать тест и проанализировать</button>
+        </div>
+
+        <div class="error" id="errorBox"></div>
+      </aside>
+
+      <main class="layout">
+        <section class="kpis">
+          <div class="kpi">
+            <div class="k-label">Операций</div>
+            <div class="k-value" id="kpiTx">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Поступления</div>
+            <div class="k-value income" id="kpiIncome">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Экономия</div>
+            <div class="k-value accent" id="kpiSaving">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Доля от трат</div>
+            <div class="k-value" id="kpiShare">—</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Экономия по категориям</h2>
+          <div class="chart-wrap"><canvas id="savingChart"></canvas></div>
+        </section>
+
+        <section class="card">
+          <h2>Траты по категориям</h2>
+          <div class="chart-wrap"><canvas id="expenseChart"></canvas></div>
+        </section>
+
+        <section class="card">
+          <h2>Найденные траты и поступления</h2>
+          <div class="chips" id="filterChips">
+            <div class="chip active" data-cat="all">Все</div>
+            <div class="chip" data-cat="subscription">Подписки</div>
+            <div class="chip" data-cat="frequent_small">Мелочи</div>
+            <div class="chip" data-cat="impulse_burst">Серии за день</div>
+            <div class="chip" data-cat="impulse_spike">Крупный чек</div>
+            <div class="chip" data-cat="income">Получение</div>
+          </div>
+          <div id="findingsList">
+            <div class="empty-state">Загрузите CSV или нажмите кнопку генерации тестовых данных.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { analyzeStatementText, generateDemoCSV } from "./js/engine.js";
+
+    const CAT_LABELS = {
+      subscription: "Подписка",
+      frequent_small: "Мелочи",
+      impulse_burst: "Серия за день",
+      impulse_spike: "Крупный чек",
+      income: "Получение",
+    };
+
+    let currentFindings = [];
+    let currentFilter = "all";
+    let savingChartInst = null;
+    let expenseChartInst = null;
+
+    const csvFileInput = document.getElementById("csvFile");
+    const filePickerBtn = document.getElementById("filePickerBtn");
+    const fileNameLabel = document.getElementById("fileNameLabel");
+    const sourcePill = document.getElementById("sourcePill");
+    const errorBox = document.getElementById("errorBox");
+
+    filePickerBtn.addEventListener("click", () => csvFileInput.click());
+    csvFileInput.addEventListener("change", () => {
+      const f = csvFileInput.files[0];
+      fileNameLabel.textContent = f ? f.name : "Файл не выбран";
+    });
+
+    function fmtMoney(val) {
+      return `${Math.round(val).toLocaleString("ru-RU")} ₽`;
+    }
+
+    function getParams() {
+      return {
+        sep: document.getElementById("sepSelect").value,
+        minSubOcc: Number(document.getElementById("minSubOcc").value) || 3,
+        maxSmallAmt: Number(document.getElementById("maxSmallAmt").value) || 350,
+        minSpikeAmt: Number(document.getElementById("minSpikeAmt").value) || 3000,
+      };
+    }
+
+    function renderCharts(data) {
+      const labels = ["Подписки", "Мелочи", "Серии за день", "Крупный чек"];
+      const keys = ["subscription", "frequent_small", "impulse_burst", "impulse_spike"];
+      const colors = ["#38bdf8", "#22c55e", "#f59e0b", "#f87171"];
+
+      const savingVals = keys.map((k) => data.by_category[k] || 0);
+      const expenseVals = keys.map((k) => data.expenses_by_category[k] || 0);
+
+      if (savingChartInst) savingChartInst.destroy();
+      if (expenseChartInst) expenseChartInst.destroy();
+
+      const commonOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+          y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+        },
+      };
+
+      savingChartInst = new Chart(document.getElementById("savingChart"), {
+        type: "bar",
+        data: { labels, datasets: [{ data: savingVals, backgroundColor: colors, borderRadius: 8 }] },
+        options: commonOpts,
+      });
+
+      expenseChartInst = new Chart(document.getElementById("expenseChart"), {
+        type: "doughnut",
+        data: { labels, datasets: [{ data: expenseVals, backgroundColor: colors, borderWidth: 0 }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { color: "#94a3b8" } } },
+        },
+      });
+    }
+
+    function renderFindings() {
+      const container = document.getElementById("findingsList");
+      const filtered =
+        currentFilter === "all"
+          ? currentFindings
+          : currentFindings.filter((f) => f.category === currentFilter);
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">Нет операций в выбранной категории.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((item) => {
+          const isInc = item.category === "income";
+          return `
+            <div class="finding-row">
+              <div class="finding-meta">
+                <span class="badge ${isInc ? "income" : ""}">${CAT_LABELS[item.category] || item.category}</span>
+                <div class="merchant">${item.merchant}</div>
+                <div class="reason">${item.reason}</div>
+              </div>
+              <div class="amounts">
+                <div class="${isInc ? "income-green" : "spent-red"}">${isInc ? "+" : "-"}${fmtMoney(item.total_spent)}</div>
+                ${item.estimated_saving > 0 ? `<div class="saving-hint">Экономия: ${fmtMoney(item.estimated_saving)}</div>` : ""}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function applyResult(res) {
+      errorBox.textContent = "";
+      sourcePill.textContent = res.source;
+      document.getElementById("kpiTx").textContent = res.tx_count;
+      document.getElementById("kpiIncome").textContent = fmtMoney(res.total_income);
+      document.getElementById("kpiSaving").textContent = fmtMoney(res.total_saving);
+      document.getElementById("kpiShare").textContent = `${res.saving_share}%`;
+
+      currentFindings = res.findings;
+      renderCharts(res);
+      renderFindings();
+    }
+
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      try {
+        const params = getParams();
+        const csvText = generateDemoCSV(params.sep);
+        const res = analyzeStatementText(csvText, { ...params, sourceName: "demo_statement.csv" });
+        applyResult(res);
+      } catch (e) {
+        errorBox.textContent = e.message;
+      }
+    });
+
+    document.getElementById("analyzeBtn").addEventListener("click", async () => {
+      const file = csvFileInput.files[0];
+      if (!file) {
+        errorBox.textContent = "Сначала выберите CSV-файл.";
+        return;
+      }
+      try {
+        const text = await file.text();
+        const params = getParams();
+        const res = analyzeStatementText(text, { ...params, sourceName: file.name });
+        applyResult(res);
+      } catch (e) {
+        errorBox.textContent = e.message;
+      }
+    });
+
+    document.getElementById("filterChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      currentFilter = chip.dataset.cat;
+      renderFindings();
+    });
+  </script>
+</body>
+</html>
