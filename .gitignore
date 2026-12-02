@@ -405,3 +405,16 @@ android-app/android/app/src/main/assets/public/
 *.aab
 .idea/
 local.properties
+
+# Android & Node
+node_modules/
+android-app/node_modules/
+android-app/android/.gradle/
+android-app/android/build/
+android-app/android/app/build/
+android-app/android/app/src/main/assets/public/
+*.apk
+*.aab
+.idea/
+local.properties
+updates.txt

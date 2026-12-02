@@ -5,202 +5,116 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AntiSpend — Финансовый радар</title>
   <script src="./js/chart.umd.min.js"></script>
+  <script src="./js/xlsx.full.min.js"></script>
+  <script src="./js/pdf.min.js" type="module"></script>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #121a30;
-      --panel-2: #192442;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --danger: #f87171;
-      --border: rgba(148, 163, 184, 0.16);
-      --radius: 14px;
+      --bg: #0b1020; --panel: #121a30; --panel-2: #192442; --text: #f1f5f9;
+      --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e; --danger: #f87171;
+      --warning: #f59e0b; --border: rgba(148, 163, 184, 0.16); --radius: 14px;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
-
     body {
-      margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 85% 0%, #172554 0%, var(--bg) 52%);
-      color: var(--text);
-      min-height: 100dvh;
-      overflow-x: hidden;
+      margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 85% 0%, #172554 0%, var(--bg) 52%); color: var(--text);
+      min-height: 100dvh; overflow-x: hidden;
     }
-
     .page {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding:
-        max(18px, env(safe-area-inset-top))
-        max(14px, env(safe-area-inset-right))
-        max(36px, env(safe-area-inset-bottom))
-        max(14px, env(safe-area-inset-left));
+      max-width: 1280px; margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+    .topbar { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .topbar h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+
+    .btn-export {
+      background: var(--green); color: #052e16; padding: 10px 14px; border-radius: 10px;
+      font-weight: 600; font-size: 13.5px; border: 0; display: none; cursor: pointer; width: auto;
     }
 
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px 14px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
+    .layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .sidebar, .card, .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
+    .sidebar { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 
-    .topbar h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-    .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
-
-    .source-pill {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .layout {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .sidebar, .card, .kpi {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-    }
-
-    .sidebar { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .sidebar-title { font-size: 15px; font-weight: 600; margin: 0; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { font-size: 12px; color: var(--muted); }
+    .field label { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 6px; font-weight: 500; }
     .file-input-hidden { display: none; }
-
     .file-picker {
-      width: 100%;
-      min-height: 44px;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; cursor: pointer; display: flex; justify-content: space-between;
+      align-items: center; font-size: 14px; gap: 10px;
     }
+    .file-picker-action { color: var(--accent); font-weight: 600; flex-shrink: 0; }
+    #filePickerName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .file-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
-    .file-picker-action { color: var(--accent); font-size: 13px; font-weight: 600; flex-shrink: 0; }
-
-    input[type="number"], select {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 16px;
-      outline: none;
+    input[type="number"] {
+      width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 13px; font-size: 16px; outline: none;
     }
+    input[type="number"]:focus { border-color: var(--accent); }
 
-    .btn-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .btn-stack { display: flex; flex-direction: column; gap: 8px; }
     button {
-      width: 100%;
-      min-height: 46px;
-      border: 0;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      width: 100%; min-height: 46px; border: 0; border-radius: 10px; padding: 12px 14px;
+      font-size: 14.5px; font-weight: 600; cursor: pointer;
     }
-    button:active { transform: scale(0.98); opacity: 0.9; }
+    button:active { transform: scale(0.99); opacity: 0.92; }
     .btn-primary { background: var(--accent); color: #061326; }
     .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .error { color: var(--danger); font-size: 13px; min-height: 18px; line-height: 1.4; }
 
-    .error { color: var(--danger); font-size: 13px; min-height: 16px; }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .kpi { padding: 14px; }
-    .kpi .k-label { font-size: 12px; color: var(--muted); }
-    .kpi .k-value { font-size: 20px; font-weight: 700; margin-top: 5px; }
+    .content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .kpi { padding: 16px; }
+    .kpi .k-label { font-size: 12.5px; color: var(--muted); font-weight: 500; line-height: 1.25; }
+    .kpi .k-value { font-size: 21px; font-weight: 700; margin-top: 6px; }
     .kpi .k-value.accent, .kpi .k-value.income { color: var(--green); }
 
-    .card { padding: 16px; }
-    .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
-    .chart-wrap { position: relative; height: 220px; width: 100%; }
+    .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { padding: 18px; }
+    .card h2 { margin: 0 0 14px 0; font-size: 16px; font-weight: 600; }
+    .chart-wrap { position: relative; height: 240px; width: 100%; }
 
-    .chips {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
+    .ai-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(34, 197, 94, 0.1));
+      border: 1px solid var(--accent); padding: 14px; border-radius: 10px;
+      margin-bottom: 14px; font-size: 13.5px; line-height: 1.55; display: none;
     }
-    .chips::-webkit-scrollbar { display: none; }
+    .ai-box strong { color: var(--accent); display: block; margin-bottom: 6px; font-size: 14.5px; }
+    .ai-text-content b { color: var(--text); }
 
-    .chip {
-      background: var(--panel-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 12.5px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .chip.active {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--text);
-      border-color: var(--accent);
+    .insight-box {
+      background: rgba(56, 189, 248, 0.1); padding: 12px; border-radius: 8px;
+      margin-bottom: 14px; border-left: 3px solid var(--accent); font-size: 13.5px; line-height: 1.4;
     }
 
     .finding-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 13px 0;
-      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 13px 0; border-bottom: 1px solid var(--border);
     }
     .finding-row:last-child { border-bottom: 0; padding-bottom: 0; }
-    .finding-meta { min-width: 0; flex: 1; }
+    .finding-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+
+    input[type="checkbox"] {
+      accent-color: var(--accent); width: 19px; height: 19px; cursor: pointer; margin-top: 3px; flex-shrink: 0;
+    }
 
     .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.14);
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-bottom: 5px;
+      font-size: 11px; font-weight: 600; color: var(--accent);
+      background: rgba(56, 189, 248, 0.14); padding: 3px 9px; border-radius: 999px; margin-bottom: 5px; display: inline-block;
     }
-    .badge.income { color: var(--green); background: rgba(34, 197, 94, 0.14); }
-
     .merchant { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-    .reason { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-    .amounts { text-align: right; flex-shrink: 0; }
-    .spent-red { font-size: 15px; font-weight: 700; color: var(--danger); }
-    .income-green { font-size: 15px; font-weight: 700; color: var(--green); }
-    .saving-hint { font-size: 12px; color: var(--green); margin-top: 3px; }
-    .empty-state { color: var(--muted); font-size: 13.5px; text-align: center; padding: 20px 0; }
+    .reason { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .spent-red { font-size: 15px; font-weight: 700; color: var(--danger); text-align: right; flex-shrink: 0; }
+
+    .top-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+    .top-item:last-child { border-bottom: 0; }
+    .empty { color: var(--muted); font-size: 13.5px; padding: 8px 0; }
+
+    @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 900px) {
+      .layout, .charts-row { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -208,98 +122,99 @@
     <div class="topbar">
       <div>
         <h1>AntiSpend</h1>
-        <p>Поиск регулярных списаний, мелкого шума, импульсивных трат и поступлений</p>
+        <p>Умный поиск подписок и финансовый ИИ-советник</p>
       </div>
-      <div class="source-pill" id="sourcePill">Файл не выбран</div>
+      <button class="btn-export" id="btnShareReport">📤 Поделиться отчётом</button>
     </div>
 
     <div class="layout">
       <aside class="sidebar">
-        <h2 class="sidebar-title">Параметры и файл</h2>
+        <h2 style="margin:0; font-size:15.5px;">Параметры и файлы</h2>
 
         <div class="field">
-          <label>CSV-выписка</label>
-          <input type="file" id="csvFile" accept=".csv,text/csv" class="file-input-hidden" />
-          <div class="file-picker" id="filePickerBtn">
-            <span class="file-picker-name" id="fileNameLabel">Файл не выбран</span>
-            <span class="file-picker-action">Выбрать файл</span>
-          </div>
+          <label>Выписки (.csv, .xlsx, .pdf — можно несколько)</label>
+          <input id="csvFile" class="file-input-hidden" type="file" accept=".csv,.xlsx,.xls,.pdf" multiple />
+          <label for="csvFile" class="file-picker">
+            <span id="filePickerName">Файлы не выбраны</span>
+            <span class="file-picker-action">Обзор</span>
+          </label>
         </div>
 
         <div class="field">
-          <label for="sepSelect">Разделитель колонок</label>
-          <select id="sepSelect">
-            <option value=",">Запятая (,)</option>
-            <option value=";">Точка с запятой (;)</option>
-            <option value="&#9;">Табуляция</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="minSubOcc">Минимум повторов для подписки</label>
-          <input type="number" id="minSubOcc" value="3" min="2" max="12" />
-        </div>
-
-        <div class="field">
-          <label for="maxSmallAmt">Потолок мелкой траты (₽)</label>
-          <input type="number" id="maxSmallAmt" value="350" min="50" step="50" />
-        </div>
-
-        <div class="field">
-          <label for="minSpikeAmt">Порог крупного платежа (₽)</label>
-          <input type="number" id="minSpikeAmt" value="3000" min="500" step="500" />
+          <label>Мой лимит на месяц (₽)</label>
+          <input id="budgetLimit" type="number" placeholder="Например, 30000" min="0" step="1000">
         </div>
 
         <div class="btn-stack">
-          <button class="btn-primary" id="analyzeBtn">Анализировать файл</button>
-          <button class="btn-secondary" id="demoBtn">Сгенерировать тест и проанализировать</button>
+          <button class="btn-primary" id="btnAnalyze">Анализировать файлы</button>
+          <button class="btn-secondary" id="btnDemo">Сгенерировать тест (3 мес.)</button>
         </div>
-
         <div class="error" id="errorBox"></div>
       </aside>
 
-      <main class="layout">
+      <main class="content">
         <section class="kpis">
           <div class="kpi">
-            <div class="k-label">Операций</div>
-            <div class="k-value" id="kpiTx">—</div>
+            <div class="k-label">Всего операций</div>
+            <div class="k-value" id="kpiTx">0</div>
           </div>
           <div class="kpi">
-            <div class="k-label">Поступления</div>
-            <div class="k-value income" id="kpiIncome">—</div>
+            <div class="k-label">Прогноз расходов</div>
+            <div class="k-value" id="kpiExpenses">0 ₽</div>
           </div>
           <div class="kpi">
-            <div class="k-label">Экономия</div>
-            <div class="k-value accent" id="kpiSaving">—</div>
+            <div class="k-label" id="kpiBudgetLabel">Лимит бюджета</div>
+            <div class="k-value" id="kpiBudget">—</div>
           </div>
           <div class="kpi">
-            <div class="k-label">Доля от трат</div>
-            <div class="k-value" id="kpiShare">—</div>
+            <div class="k-label">Экономия (выбрано)</div>
+            <div class="k-value accent" id="kpiSaving">0 ₽</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Мелкий шум</div>
+            <div class="k-value" id="kpiSmall">0 ₽</div>
           </div>
         </section>
 
-        <section class="card">
-          <h2>Экономия по категориям</h2>
-          <div class="chart-wrap"><canvas id="savingChart"></canvas></div>
-        </section>
-
-        <section class="card">
-          <h2>Траты по категориям</h2>
-          <div class="chart-wrap"><canvas id="expenseChart"></canvas></div>
-        </section>
-
-        <section class="card">
-          <h2>Найденные траты и поступления</h2>
-          <div class="chips" id="filterChips">
-            <div class="chip active" data-cat="all">Все</div>
-            <div class="chip" data-cat="subscription">Подписки</div>
-            <div class="chip" data-cat="frequent_small">Мелочи</div>
-            <div class="chip" data-cat="impulse_burst">Серии за день</div>
-            <div class="chip" data-cat="impulse_spike">Крупный чек</div>
-            <div class="chip" data-cat="income">Получение</div>
+        <section class="charts-row">
+          <div class="card">
+            <h2>Траты по категориям</h2>
+            <div class="chart-wrap"><canvas id="catChart"></canvas></div>
           </div>
-          <div id="findingsList">
-            <div class="empty-state">Загрузите CSV или нажмите кнопку генерации тестовых данных.</div>
+          <div class="card">
+            <h2>Тренд расходов (с прогнозом)</h2>
+            <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+          </div>
+        </section>
+
+        <section class="charts-row">
+          <div class="card">
+            <h2>Найденные подписки</h2>
+
+            <div class="ai-box" id="aiBox">
+              <strong>🤖 Аудит от ИИ:</strong>
+              <div id="aiText" class="ai-text-content">Генерация отчёта...</div>
+            </div>
+
+            <div class="insight-box" id="insightBox">
+              Загрузите выписки или нажмите кнопку генерации теста.
+            </div>
+
+            <div id="findingsList">
+              <div class="empty">Загрузите выписку...</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>История расходов и Топ-5 трат</h2>
+            <div id="monthlyHistoryList" style="margin-bottom: 18px;">
+              <div class="empty">Нет данных</div>
+            </div>
+
+            <div style="border-top: 1px solid var(--border); padding-top: 14px;">
+              <h3 style="font-size: 14px; margin: 0 0 10px 0; color: var(--muted);">Топ-5 крупных трат</h3>
+              <div id="topExpensesList"><div class="empty">Нет данных</div></div>
+            </div>
           </div>
         </section>
       </main>
@@ -307,163 +222,261 @@
   </div>
 
   <script type="module">
-    import { analyzeStatementText, generateDemoCSV } from "./js/engine.js";
+    import { parseUploadedFiles, analyzeTransactions, generateDemoTransactions } from "./js/engine.js";
 
-    const CAT_LABELS = {
-      subscription: "Подписка",
-      frequent_small: "Мелочи",
-      impulse_burst: "Серия за день",
-      impulse_spike: "Крупный чек",
-      income: "Получение",
-    };
+    let catChartInstance = null;
+    let trendChartInstance = null;
+    let currentForecast = 0;
+    let lastReportData = null;
 
-    let currentFindings = [];
-    let currentFilter = "all";
-    let savingChartInst = null;
-    let expenseChartInst = null;
+    const ruMonths = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+    function formatMonthYear(ym) {
+      if (!ym) return "";
+      const [year, month] = ym.split("-");
+      return `${ruMonths[parseInt(month, 10) - 1]} ${year}`;
+    }
 
-    const csvFileInput = document.getElementById("csvFile");
-    const filePickerBtn = document.getElementById("filePickerBtn");
-    const fileNameLabel = document.getElementById("fileNameLabel");
-    const sourcePill = document.getElementById("sourcePill");
-    const errorBox = document.getElementById("errorBox");
+    function formatRub(val) {
+      return `${Number(val || 0).toLocaleString("ru-RU", { maximumFractionDigits: 0 })} ₽`;
+    }
 
-    filePickerBtn.addEventListener("click", () => csvFileInput.click());
-    csvFileInput.addEventListener("change", () => {
-      const f = csvFileInput.files[0];
-      fileNameLabel.textContent = f ? f.name : "Файл не выбран";
+    function formatAiText(text) {
+      if (!text) return "";
+      return text.replace(/\*\*(.*?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+    }
+
+    document.getElementById("csvFile").addEventListener("change", (e) => {
+      const files = e.target.files;
+      document.getElementById("filePickerName").textContent =
+        files.length > 1 ? `Выбрано файлов: ${files.length}` : (files.length === 1 ? files[0].name : "Файлы не выбраны");
     });
 
-    function fmtMoney(val) {
-      return `${Math.round(val).toLocaleString("ru-RU")} ₽`;
-    }
-
-    function getParams() {
-      return {
-        sep: document.getElementById("sepSelect").value,
-        minSubOcc: Number(document.getElementById("minSubOcc").value) || 3,
-        maxSmallAmt: Number(document.getElementById("maxSmallAmt").value) || 350,
-        minSpikeAmt: Number(document.getElementById("minSpikeAmt").value) || 3000,
-      };
-    }
-
-    function renderCharts(data) {
-      const labels = ["Подписки", "Мелочи", "Серии за день", "Крупный чек"];
-      const keys = ["subscription", "frequent_small", "impulse_burst", "impulse_spike"];
-      const colors = ["#38bdf8", "#22c55e", "#f59e0b", "#f87171"];
-
-      const savingVals = keys.map((k) => data.by_category[k] || 0);
-      const expenseVals = keys.map((k) => data.expenses_by_category[k] || 0);
-
-      if (savingChartInst) savingChartInst.destroy();
-      if (expenseChartInst) expenseChartInst.destroy();
-
-      const commonOpts = {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
-          y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
-        },
-      };
-
-      savingChartInst = new Chart(document.getElementById("savingChart"), {
-        type: "bar",
-        data: { labels, datasets: [{ data: savingVals, backgroundColor: colors, borderRadius: 8 }] },
-        options: commonOpts,
+    function recalculateSavings() {
+      let newTotal = 0;
+      document.querySelectorAll(".cancel-cb").forEach(cb => {
+        if (cb.checked) newTotal += parseFloat(cb.dataset.amount);
       });
 
-      expenseChartInst = new Chart(document.getElementById("expenseChart"), {
-        type: "doughnut",
-        data: { labels, datasets: [{ data: expenseVals, backgroundColor: colors, borderWidth: 0 }] },
+      document.getElementById("kpiSaving").textContent = formatRub(newTotal);
+
+      let insightText = `Выбрано к отмене подписок на ${formatRub(newTotal)} в месяц. `;
+      if (newTotal > 2500) insightText += "Этого хватит на качественный онлайн-курс! 🎓";
+      else if (newTotal > 1000) insightText += "Хватит на билет на концерт или стендап! 🎫";
+      else if (newTotal > 0) insightText += "Хватит на поход в кино с друзьями! 🍿";
+      else insightText = "Вы решили оставить все подписки. Контролируйте их полезность!";
+
+      document.getElementById("insightBox").textContent = insightText;
+    }
+
+    document.getElementById("budgetLimit").addEventListener("input", () => {
+      const limit = parseFloat(document.getElementById("budgetLimit").value) || 0;
+      const budgetKpi = document.getElementById("kpiBudget");
+      const budgetLabel = document.getElementById("kpiBudgetLabel");
+
+      if (limit > 0 && currentForecast > 0) {
+        const percent = Math.round((currentForecast / limit) * 100);
+        budgetKpi.textContent = `${percent}%`;
+
+        if (percent >= 100) {
+          budgetKpi.style.color = "var(--danger)";
+          budgetLabel.textContent = "Прогноз превышает лимит!";
+        } else if (percent >= 80) {
+          budgetKpi.style.color = "var(--warning)";
+          budgetLabel.textContent = "Прогноз близок к лимиту";
+        } else {
+          budgetKpi.style.color = "var(--green)";
+          budgetLabel.textContent = "Прогноз в норме";
+        }
+      } else if (limit === 0) {
+        budgetKpi.textContent = "—";
+        budgetKpi.style.color = "var(--text)";
+        budgetLabel.textContent = "Лимит бюджета";
+      }
+    });
+
+    function renderFindings(items) {
+      const container = document.getElementById("findingsList");
+      if (!items || items.length === 0) {
+        container.innerHTML = `<div class="empty">Подписки не найдены.</div>`;
+        recalculateSavings();
+        return;
+      }
+      container.innerHTML = items.map(item => `
+        <div class="finding-row">
+          <div class="finding-left">
+            <input type="checkbox" class="cancel-cb" data-amount="${item.estimated_saving}" checked>
+            <div>
+              <span class="badge">Подписка · ${item.occurrences} раз</span>
+              <div class="merchant">${item.merchant}</div>
+              <div class="reason">${item.reason}</div>
+            </div>
+          </div>
+          <div class="spent-red">${formatRub(item.estimated_saving)} / мес</div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".cancel-cb").forEach(cb => {
+        cb.addEventListener("change", recalculateSavings);
+      });
+      recalculateSavings();
+    }
+
+    function applyDashboardData(data) {
+      lastReportData = data;
+      document.getElementById("errorBox").textContent = "";
+      document.getElementById("btnShareReport").style.display = "inline-block";
+
+      currentForecast = data.forecast_amount || 0;
+      document.getElementById("kpiTx").textContent = data.tx_count;
+      document.getElementById("kpiSmall").textContent = formatRub(data.small_expenses);
+      document.getElementById("kpiExpenses").innerHTML = `${formatRub(currentForecast)}<div style="font-size:12px; color:var(--muted); font-weight:normal; margin-top:4px;">на ${data.next_month_name}</div>`;
+
+      document.getElementById("budgetLimit").dispatchEvent(new Event("input"));
+
+      if (data.ai_advice) {
+        document.getElementById("aiBox").style.display = "block";
+        document.getElementById("aiText").innerHTML = formatAiText(data.ai_advice);
+      }
+
+      renderFindings(data.findings || []);
+
+      if (catChartInstance) catChartInstance.destroy();
+      catChartInstance = new Chart(document.getElementById("catChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: Object.keys(data.category_expenses),
+          datasets: [{
+            data: Object.values(data.category_expenses),
+            backgroundColor: ["#38bdf8", "#22c55e", "#f59e0b", "#f87171", "#a78bfa"],
+            borderRadius: 6,
+            barThickness: 22
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148, 163, 184, 0.1)" } },
+            y: { ticks: { color: "#f1f5f9", font: { size: 12.5, weight: "bold" } }, grid: { display: false } }
+          }
+        }
+      });
+
+      const trendLabels = Object.keys(data.monthly_trend).map(m => formatMonthYear(m));
+      const trendData = Object.values(data.monthly_trend);
+      trendLabels.push("Прогноз");
+      trendData.push(data.forecast_amount);
+
+      if (trendChartInstance) trendChartInstance.destroy();
+      trendChartInstance = new Chart(document.getElementById("trendChart").getContext("2d"), {
+        type: "line",
+        data: {
+          labels: trendLabels,
+          datasets: [{
+            data: trendData,
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56, 189, 248, 0.2)",
+            fill: true,
+            tension: 0.4,
+            borderWidth: 2,
+            pointBackgroundColor: trendData.map((_, i) => i === trendData.length - 1 ? "#f59e0b" : "#38bdf8"),
+            pointRadius: trendData.map((_, i) => i === trendData.length - 1 ? 6 : 4),
+            segment: {
+              borderDash: ctx => ctx.p0DataIndex >= trendData.length - 2 ? [5, 5] : undefined,
+              borderColor: ctx => ctx.p0DataIndex >= trendData.length - 2 ? "#f59e0b" : "#38bdf8"
+            }
+          }]
+        },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom", labels: { color: "#94a3b8" } } },
-        },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.dataIndex === trendData.length - 1 ? `Прогноз: ${formatRub(ctx.raw)}` : `Траты: ${formatRub(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148, 163, 184, 0.1)" } }
+          }
+        }
       });
-    }
 
-    function renderFindings() {
-      const container = document.getElementById("findingsList");
-      const filtered =
-        currentFilter === "all"
-          ? currentFindings
-          : currentFindings.filter((f) => f.category === currentFilter);
-
-      if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state">Нет операций в выбранной категории.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered
-        .map((item) => {
-          const isInc = item.category === "income";
-          return `
-            <div class="finding-row">
-              <div class="finding-meta">
-                <span class="badge ${isInc ? "income" : ""}">${CAT_LABELS[item.category] || item.category}</span>
-                <div class="merchant">${item.merchant}</div>
-                <div class="reason">${item.reason}</div>
-              </div>
-              <div class="amounts">
-                <div class="${isInc ? "income-green" : "spent-red"}">${isInc ? "+" : "-"}${fmtMoney(item.total_spent)}</div>
-                ${item.estimated_saving > 0 ? `<div class="saving-hint">Экономия: ${fmtMoney(item.estimated_saving)}</div>` : ""}
-              </div>
+      const historyContainer = document.getElementById("monthlyHistoryList");
+      const trendEntries = Object.entries(data.monthly_trend);
+      historyContainer.innerHTML = trendEntries.length === 0
+        ? `<div class="empty">Нет данных</div>`
+        : trendEntries.map(([month, amount]) => `
+            <div class="top-item">
+              <div style="font-weight:600; color:var(--muted);">${formatMonthYear(month)}</div>
+              <div style="font-weight:600;">${formatRub(amount)}</div>
             </div>
-          `;
-        })
-        .join("");
+          `).join("");
+
+      const topContainer = document.getElementById("topExpensesList");
+      topContainer.innerHTML = (!data.top_expenses || data.top_expenses.length === 0)
+        ? `<div class="empty">Нет данных</div>`
+        : data.top_expenses.map(item => `
+            <div class="top-item">
+              <div>
+                <div style="font-weight:600;">${item.description}</div>
+                <div style="color:var(--muted); font-size:12px;">${item.date}</div>
+              </div>
+              <div class="spent-red">${formatRub(item.abs_amount)}</div>
+            </div>
+          `).join("");
     }
 
-    function applyResult(res) {
-      errorBox.textContent = "";
-      sourcePill.textContent = res.source;
-      document.getElementById("kpiTx").textContent = res.tx_count;
-      document.getElementById("kpiIncome").textContent = fmtMoney(res.total_income);
-      document.getElementById("kpiSaving").textContent = fmtMoney(res.total_saving);
-      document.getElementById("kpiShare").textContent = `${res.saving_share}%`;
-
-      currentFindings = res.findings;
-      renderCharts(res);
-      renderFindings();
-    }
-
-    document.getElementById("demoBtn").addEventListener("click", () => {
-      try {
-        const params = getParams();
-        const csvText = generateDemoCSV(params.sep);
-        const res = analyzeStatementText(csvText, { ...params, sourceName: "demo_statement.csv" });
-        applyResult(res);
-      } catch (e) {
-        errorBox.textContent = e.message;
-      }
-    });
-
-    document.getElementById("analyzeBtn").addEventListener("click", async () => {
-      const file = csvFileInput.files[0];
-      if (!file) {
-        errorBox.textContent = "Сначала выберите CSV-файл.";
+    document.getElementById("btnAnalyze").addEventListener("click", async () => {
+      const fileInput = document.getElementById("csvFile");
+      const errorBox = document.getElementById("errorBox");
+      if (!fileInput.files.length) {
+        errorBox.textContent = "Выберите хотя бы один файл!";
         return;
       }
       try {
-        const text = await file.text();
-        const params = getParams();
-        const res = analyzeStatementText(text, { ...params, sourceName: file.name });
-        applyResult(res);
-      } catch (e) {
-        errorBox.textContent = e.message;
+        errorBox.textContent = "Обработка выписок...";
+        const rows = await parseUploadedFiles(fileInput.files);
+        const result = analyzeTransactions(rows);
+        applyDashboardData(result);
+      } catch (err) {
+        errorBox.textContent = `Ошибка: ${err.message}`;
       }
     });
 
-    document.getElementById("filterChips").addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-      chip.classList.add("active");
-      currentFilter = chip.dataset.cat;
-      renderFindings();
+    document.getElementById("btnDemo").addEventListener("click", () => {
+      try {
+        const rows = generateDemoTransactions();
+        const result = analyzeTransactions(rows);
+        applyDashboardData(result);
+      } catch (err) {
+        document.getElementById("errorBox").textContent = `Ошибка: ${err.message}`;
+      }
+    });
+
+    document.getElementById("btnShareReport").addEventListener("click", async () => {
+      if (!lastReportData) return;
+      const summary = [
+        `📊 Отчёт AntiSpend`,
+        `Операций: ${lastReportData.tx_count}`,
+        `Прогноз на ${lastReportData.next_month_name}: ${formatRub(lastReportData.forecast_amount)}`,
+        `Экономия на подписках: ${formatRub(lastReportData.total_saving)}/мес`,
+        `Мелкий шум: ${formatRub(lastReportData.small_expenses)}`,
+        ``,
+        lastReportData.ai_advice.replace(/\*\*/g, "")
+      ].join("\n");
+
+      if (navigator.share) {
+        await navigator.share({ title: "Отчёт AntiSpend", text: summary });
+      } else {
+        await navigator.clipboard.writeText(summary);
+        alert("Текст отчёта скопирован в буфер обмена!");
+      }
     });
   </script>
 </body>
