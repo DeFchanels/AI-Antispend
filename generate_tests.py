@@ -1,4 +1,4 @@
-import pandas as pd
+﻿import pandas as pd
 import random
 from datetime import datetime, timedelta
 from reportlab.lib import colors
@@ -86,7 +86,7 @@ oct_data = generate_month_data(2025, 10, is_fitness_active=True)
 
 # --- 1. ГЕНЕРАЦИЯ CSV (Август) ---
 df_csv = pd.DataFrame(aug_data, columns=["Дата операции", "Описание", "Сумма"])
-df_csv.to_csv("test_august.csv", index=False, sep=';', encoding='utf-8-sig')
+df_csv.to_csv("test_data/test_august.csv", index=False, sep=';', encoding='utf-8-sig')
 print(f"✅ Создан test_august.csv (строк: {len(df_csv)})")
 
 
@@ -95,7 +95,7 @@ print(f"✅ Создан test_august.csv (строк: {len(df_csv)})")
 df_xlsx = pd.DataFrame(sep_data, columns=["Date", "Description", "Amount"])
 # Меняем формат даты для Excel
 df_xlsx['Date'] = pd.to_datetime(df_xlsx['Date'], format='%d.%m.%Y').dt.strftime('%Y-%m-%d')
-df_xlsx.to_excel("test_september.xlsx", index=False, engine='openpyxl')
+df_xlsx.to_excel("test_data/test_september.xlsx", index=False, engine='openpyxl')
 print(f"✅ Создан test_september.xlsx (строк: {len(df_xlsx)})")
 
 
@@ -104,7 +104,7 @@ print(f"✅ Создан test_september.xlsx (строк: {len(df_xlsx)})")
 pdf_data = [["Дата", "Описание", "Сумма"]]
 pdf_data.extend(oct_data)
 
-doc = SimpleDocTemplate("test_october.pdf", pagesize=A4, rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
+doc = SimpleDocTemplate("test_data/test_october.pdf", pagesize=A4, rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
 table = Table(pdf_data, colWidths=[80, 250, 100])
 table.setStyle(TableStyle([
     ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1e293b")),
