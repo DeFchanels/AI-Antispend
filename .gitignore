@@ -1,17 +1,11 @@
-﻿# Python & Virtual Environment
-.venv/
+﻿.venv/
 venv/
 __pycache__/
 *.py[cod]
-*$py.class
-
-# IDE & OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-
-# App runtime & temporary files
 uploads/*
 !uploads/.gitkeep
 last_report.json

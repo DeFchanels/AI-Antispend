@@ -144,6 +144,7 @@
         </div>
 
         <button id="btnAnalyze">Анализировать файлы</button>
+        <button id="btnDemo" style="background:var(--panel-2); color:var(--text); border:1px solid var(--border); margin-top:8px;">Сгенерировать тест (3 мес.)</button>
         <div class="error" id="errorBox"></div>
       </aside>
 
@@ -313,6 +314,22 @@
       });
       recalculateSavings();
     }
+
+    document.getElementById("btnDemo").addEventListener("click", async () => {
+      const errorBox = document.getElementById("errorBox");
+      errorBox.textContent = "Генерация теста за 3 месяца...";
+      const origFetch = window.fetch;
+      window.fetch = async (url, opts) => url === "/analyze" ? origFetch("/demo", { method: "POST" }) : origFetch(url, opts);
+      const inp = document.getElementById("csvFile");
+      Object.defineProperty(inp, "files", { value: [{ name: "Тест (Авг–Окт)" }], configurable: true });
+      document.getElementById("filePickerName").textContent = "Тест (Авг–Окт)";
+      try {
+        await document.getElementById("btnAnalyze").click();
+      } finally {
+        window.fetch = origFetch;
+        delete inp.files;
+      }
+    });
 
     document.getElementById("btnAnalyze").addEventListener("click", async () => {
       const fileInput = document.getElementById("csvFile");

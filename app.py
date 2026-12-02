@@ -307,5 +307,27 @@ def export_pdf():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+from generate_tests import generate_month_data
+
+@app.route('/demo', methods=['POST'])
+def demo():
+    try:
+        aug = generate_month_data(2025, 8, is_fitness_active=False)
+        sep = generate_month_data(2025, 9, is_fitness_active=True)
+        oct_data = generate_month_data(2025, 10, is_fitness_active=True)
+        rows = [{'date': d, 'description': desc, 'amount': float(amt.replace(',', '.'))} for d, desc, amt in (aug + sep + oct_data)]
+        df = pd.DataFrame(rows)
+        df['date'] = pd.to_datetime(df['date'], format='%d.%m.%Y').dt.strftime('%Y-%m-%d')
+        final_path = os.path.join(UPLOAD_FOLDER, "combined_clean.csv")
+        df.to_csv(final_path, index=False, encoding='utf-8')
+        result = analyze_finances(final_path)
+        if 'error' not in result:
+            result['ai_advice'] = get_ai_advice(result)
+            with open(REPORT_JSON_PATH, 'w', encoding='utf-8') as f:
+                json.dump(result, f, ensure_ascii=False)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
