@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AntiSpend</string>
+    <string name="title_activity_main">AntiSpend</string>
+    <string name="package_name">com.antispend.app</string>
+    <string name="custom_url_scheme">com.antispend.app</string>
+</resources>
