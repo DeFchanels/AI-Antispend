@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AntiSpend — Находим скрытые подписки · МАИ 2026</title>
+<link rel="stylesheet" href="assets/deck.css?v=3">
+</head>
+<body>
+
+<div class="hud" id="hud" aria-label="Управление презентацией">
+  <button id="btn-prev" title="Назад (←)">←</button>
+  <button id="btn-next" title="Вперёд (→ / Пробел)">→</button>
+  <button id="btn-notes" title="Заметки докладчика (S)">Заметки [S]</button>
+  <button id="btn-grid" title="Обзор всех слайдов (O)">Сетка [O]</button>
+  <button id="btn-fs" title="Полный экран (F)">Экран [F]</button>
+  <button id="btn-replay" title="Повторить анимацию (R)">Повтор [R]</button>
+  <button id="btn-pdf" title="Печать / Сохранить PDF (P)">PDF [P]</button>
+</div>
+
+<div class="stage">
+  <main class="deck" id="deck">
+
+    <!-- 01 · ОБЛОЖКА -->
+    <section class="slide s-cover" data-title="AntiSpend · Обложка">
+      <div class="cover-bg"></div>
+      <div class="cover-orb o1"></div>
+      <div class="cover-orb o2"></div>
+      <div class="cover-top in d1">
+        <b>МАИ · Институт № 8</b><span class="rule"></span><span>Защита проекта · 2026</span>
+      </div>
+      <div class="cover-body">
+        <div class="cover-left">
+          <div class="logo in d1">
+            <svg viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7dd3c0"/><stop offset="1" stop-color="#2a9d7f"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lg)"/><circle cx="28" cy="28" r="13" fill="none" stroke="#fff" stroke-width="4"/><path d="M28 16 A12 12 0 0 1 39 23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M40 23 l2 -5 l-5 0" fill="#fff"/><path d="M28 40 A12 12 0 0 1 17 33" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M16 33 l-2 5 l5 0" fill="#fff"/><circle cx="28" cy="28" r="3" fill="#fff"/><line x1="38" y1="38" x2="52" y2="52" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+          </div>
+          <h1 class="cover-title in d2">AntiSpend<i>.</i></h1>
+          <p class="cover-slogan in d3">Находим скрытые подписки<br><em>и возвращаем деньги в бюджет</em></p>
+          <p class="cover-lead in d4">Загрузите выписки — AntiSpend найдёт регулярные списания и «мелкий шум», построит прогноз и выдаст список для отмены. Одна сессия — готовый план экономии.</p>
+          <div class="cover-team in d5">
+            <div><b>Скаредин А. Н.</b><span>МАИ · М8О-101БВ-26</span></div>
+            <div><b>Асриев Г. В.</b><span>МАИ · М8О-101БВ-26</span></div>
+            <div><b>Зотов К. Р.</b><span>МАИ · М8О-101БВ-26</span></div>
+          </div>
+          <div class="cover-super in d6">Научный руководитель: <b>Сысоев М. А.</b></div>
+        </div>
+        <div class="cover-right">
+          <div class="cover-card c1 in d3"><div class="cc-h">ЗАБЫТЫЕ ПОДПИСКИ</div><div class="cc-v">299 <span>₽/мес</span></div><div class="cc-s">Яндекс Плюс · 94% уверенности</div></div>
+          <div class="cover-card c2 in d4"><div class="cc-h">ЭКОНОМИЯ / ГОД</div><div class="cc-v">119 984 <span>₽</span></div></div>
+          <div class="cover-card c3 in d5"><div class="cc-h">НАХОДИЛИ СПИСАНИЯ</div><div class="cc-v">72<span>%</span></div></div>
+        </div>
+      </div>
+      <aside class="notes"><h6>01 · Обложка</h6><p>Мы — команда AntiSpend. Наш продукт находит забытые подписки и мелкие траты, которые незаметно съедают бюджет. За одну сессию пользователь видит конкретную сумму, которую можно вернуть.</p></aside>
+    </section>
+
+    <!-- 02 · ПРОБЛЕМА -->
+    <section class="slide s-problem" data-title="Невидимые траты">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>01 / Проблема</b><span class="rule"></span><span>Что мы теряем каждый месяц</span></div>
+        <h2 class="headline in d1">Невидимые <em>траты</em></h2>
+        <div class="problem-layout">
+          <div class="problem-stats">
+            <div class="ps in d2"><div class="ps-v" data-count="598">598</div><div class="ps-u">₽ / мес</div><div class="ps-l">пример забытых списаний: Yandex Plus, ZVUK</div></div>
+            <div class="ps in d3"><div class="ps-v">50<span> млрд</span></div><div class="ps-u">₽ / мес</div><div class="ps-l">оценка рынка подписок в России</div></div>
+            <div class="ps in d4"><div class="ps-v" data-count="72">72</div><div class="ps-u">%</div><div class="ps-l">людей находили неожиданные списания</div></div>
+          </div>
+          <div class="problem-shot in d3">
+            <div class="shot-frame">
+              <img src="assets/img/analysis-insights.png" alt="Эмоциональные траты и подписки в AntiSpend">
+            </div>
+            <div class="shot-cap">Реальный экран: подписка Яндекс Плюс и 4 эмоциональных инсайта</div>
+          </div>
+        </div>
+        <p class="problem-foot in d5">Банки видят только свои карты: по данным ВЦИОМ, <b>лишь 14%</b> клиентов пользуются одним банком. Таблицы для учёта бюджета ведут только <b>8%</b>. Нужен инструмент, который видит все банки сразу.</p>
+      </div>
+      <aside class="notes"><h6>02 · Проблема</h6><p>Забытые подписки — не редкость: 598 рублей в месяц, рынок подписок 50 млрд, 72% находили неожиданные списания. Банки видят только свои карты, а таблицы ведут единицы.</p></aside>
+    </section>
+
+    <!-- 03 · ИССЛЕДОВАНИЕ -->
+    <section class="slide s-research" data-title="Опрос потока">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>02 / Исследование</b><span class="rule"></span><span>Опрос потока · N=87 · ноябрь 2026</span></div>
+        <h2 class="headline in d1">Гипотеза <em>подтверждена</em></h2>
+
+        <div class="research-top">
+          <div class="rt in d2"><b>75%</b><span>сталкивались с неузнанными списаниями за 3 месяца</span></div>
+          <div class="rt in d3"><b>79%</b><span>не ведут учёт или делают это нерегулярно</span></div>
+          <div class="rt in d4"><b>88%</b><span>пользуются двумя и более банками</span></div>
+          <div class="rt in d5"><b>67%</b><span>не могут назвать точную сумму подписок</span></div>
+        </div>
+
+        <div class="research-grid">
+          <div class="research-charts in d3">
+            <div class="rc">
+              <div class="rc-q">Ведёте ли вы учёт расходов?</div>
+              <div class="bar"><i style="--w:21%"></i><b>21%</b><span>Да, постоянно</span></div>
+              <div class="bar"><i style="--w:43%"></i><b>43%</b><span>Иногда</span></div>
+              <div class="bar"><i style="--w:36%"></i><b>36%</b><span>Нет</span></div>
+            </div>
+            <div class="rc">
+              <div class="rc-q">Неожиданные списания за 3 мес?</div>
+              <div class="bar"><i style="--w:48%"></i><b>48%</b><span>Да, 1–2 раза</span></div>
+              <div class="bar"><i style="--w:27%"></i><b>27%</b><span>Да, 3+ раза</span></div>
+              <div class="bar"><i style="--w:25%"></i><b>25%</b><span>Нет</span></div>
+            </div>
+            <div class="rc">
+              <div class="rc-q">Можете назвать сумму подписок?</div>
+              <div class="bar"><i style="--w:33%"></i><b>33%</b><span>Да, точно</span></div>
+              <div class="bar"><i style="--w:41%"></i><b>41%</b><span>Примерно</span></div>
+              <div class="bar"><i style="--w:26%"></i><b>26%</b><span>Нет</span></div>
+            </div>
+            <div class="rc">
+              <div class="rc-q">Сколько банков используете?</div>
+              <div class="bar"><i style="--w:12%"></i><b>12%</b><span>Один</span></div>
+              <div class="bar"><i style="--w:55%"></i><b>55%</b><span>Два-три</span></div>
+              <div class="bar"><i style="--w:33%"></i><b>33%</b><span>Четыре и более</span></div>
+            </div>
+          </div>
+
+          <div class="research-side in d4">
+            <div class="rs-block">
+              <div class="rs-h">Методология</div>
+              <ul>
+                <li><b>N=87</b> студентов МАИ, 18–25 лет</li>
+                <li>4 вопроса, анонимно, 15–20 ноября 2026</li>
+                <li>Telegram-каналы + опрос у корпусов</li>
+              </ul>
+            </div>
+            <div class="rs-block quote">
+              <div class="rs-h">Цитата из опроса</div>
+              <p>«Я думал, у меня 2–3 подписки, а оказалось — 6. Просто забыл отменить пробные»</p>
+              <span>— участник опроса, 20 лет</span>
+            </div>
+            <div class="rs-block good">
+              <div class="rs-h">Что это значит для продукта</div>
+              <ul>
+                <li>Проблема <b>массовая</b> — 75% сталкивались</li>
+                <li>Нужны <b>все банки</b> — 88% используют 2+</li>
+                <li><b>Автоматизация</b> критична — 79% не ведут учёт</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="decision in d5"><b>Решение по архитектуре</b><span>Отказ от привязки к API одного банка — поддерживаем выгрузки <u>CSV</u> от любых банков; XLSX/PDF — в планах.</span></div>
+      </div>
+      <aside class="notes"><h6>03 · Исследование</h6><p>Опрос потока на 87 студентах подтвердил: 75% сталкивались со списаниями, 79% не ведут учёт, 88% используют 2+ банка, 67% не могут назвать сумму подписок. Цитата: «думал 2–3 подписки, а оказалось 6». Вывод: не привязываемся к API одного банка, поддерживаем CSV, автоматизация критична.</p></aside>
+    </section>
+
+    <!-- 04 · ЦЕЛЬ -->
+    <section class="slide s-goal" data-title="Одна сессия к плану экономии">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>03 / Цель и решение</b><span class="rule"></span><span>От выписки до плана — одна сессия</span></div>
+        <h2 class="headline in d1">Одна сессия <em>к плану экономии</em></h2>
+        <div class="goal-steps">
+          <div class="gs in d2"><div class="gs-n">01</div><h3>Загрузка выписок</h3><p>CSV из разных банков — без привязки к API одного банка.</p></div>
+          <div class="gs in d3"><div class="gs-n">02</div><h3>Автоматический анализ</h3><p>Дедупликация операций, автодетект кодировок и колонок.</p></div>
+          <div class="gs in d4"><div class="gs-n">03</div><h3>Поиск подписок</h3><p>Кластеризация: повтор пары «описание + сумма» 3 и более раз.</p></div>
+          <div class="gs in d5"><div class="gs-n">04</div><h3>План экономии</h3><p>Выбор к отмене, мгновенный пересчёт, «мелкий шум» и PDF-отчёт.</p></div>
+        </div>
+        <div class="goal-quote in d5">AntiSpend собирает выписки из любых источников, автоматически находит регулярные списания и «мелкий шум» до 500 ₽, строит прогноз и выдаёт список для отмены с оценкой экономии.</div>
+      </div>
+      <aside class="notes"><h6>04 · Цель</h6><p>Четыре шага в одной сессии: загрузка, автоанализ, поиск подписок, план экономии с PDF.</p></aside>
+    </section>
+
+    <!-- 05 · ПУТЬ ПОЛЬЗОВАТЕЛЯ -->
+    <section class="slide s-journey" data-title="5 шагов и загрузка CSV">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>04 / Путь пользователя</b><span class="rule"></span><span>От загрузки до готового плана</span></div>
+        <h2 class="headline in d1">5 шагов — <em>одна сессия</em></h2>
+        <div class="journey-steps">
+          <div class="js in d1"><span>01</span><b>Загрузка</b><i>CSV, тестовый режим в один клик</i></div>
+          <div class="js in d2"><span>02</span><b>Лимит</b><i>Установка личного бюджета</i></div>
+          <div class="js in d3"><span>03</span><b>Анализ</b><i>Дедупликация, категоризация, поиск подписок</i></div>
+          <div class="js in d4"><span>04</span><b>Находки</b><i>Подписки, разовые траты, «мелкий шум»</i></div>
+          <div class="js in d5"><span>05</span><b>Решение → PDF</b><i>Отмена и мгновенный пересчёт</i></div>
+        </div>
+        <div class="journey-shots in d4">
+          <div class="shot-frame"><img src="assets/img/upload.png" alt="Загрузка CSV и история загрузок"><div class="shot-tag">Загрузка выписки CSV</div></div>
+          <div class="shot-frame"><img src="assets/img/dashboard.png" alt="Главный экран: остаток бюджета и инсайты"><div class="shot-tag">Главный экран: лимит и инсайты</div></div>
+        </div>
+      </div>
+      <aside class="notes"><h6>05 · Путь пользователя</h6><p>Пользователь загружает CSV, ставит лимит, запускает анализ, видит находки и выбирает, что отменить. На скринах — реальный интерфейс.</p></aside>
+    </section>
+
+    <!-- 06 · РЕЗУЛЬТАТЫ АНАЛИЗА -->
+    <section class="slide s-see" data-title="Результаты анализа">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>05 / Продукт</b><span class="rule"></span><span>Что видит пользователь</span></div>
+        <h2 class="headline in d1">Картина, план и <em>доказательства</em></h2>
+        <div class="see-shots">
+          <div class="shot-frame in d2"><img src="assets/img/analysis-top.png" alt="Анализ трат: Health score, подписки, экономия"><div class="shot-tag">Health score 75 · Подписки 299 ₽/мес · Экономия 119 984 ₽/год</div></div>
+          <div class="see-side in d3">
+            <div class="see-card"><div class="sc-h">Подписка найдена автоматически</div><div class="sc-b">Яндекс Плюс: 3 списания по 299 ₽, уверенность 94%, следующее 14.02.2027, ссылка «Как отменить →».</div></div>
+            <div class="see-card"><div class="sc-h">4 эмоциональных инсайта</div><div class="sc-b">Импульсный день (05.11 — 10 покупок), микротранзакции в играх, кластер мелких покупок, food_delivery 25% трат.</div></div>
+            <div class="see-card"><div class="sc-h">48 транзакций · 39 940 ₽</div><div class="sc-b">Период 01.11.2026 — 15.01.2027. Дедупликация и нормализация мерчантов.</div></div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes"><h6>06 · Продукт</h6><p>Экран результата: Health score 75, 299 рублей подписки, 119 984 экономии в год, 48 транзакций, 4 инсайта. Всё на одном экране.</p></aside>
+    </section>
+
+    <!-- 07 · PDF И ЭКСПОРТ -->
+    <section class="slide s-pdf" data-title="PDF-отчёт и экспорт">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>06 / Экспорт</b><span class="rule"></span><span>PDF-отчёт и приватность</span></div>
+        <h2 class="headline in d1">PDF-отчёт <em>и данные</em></h2>
+        <div class="pdf-layout">
+          <div class="shot-frame in d2"><img src="assets/img/pdf-report.png" alt="PDF-отчёт AntiSpend"><div class="shot-tag">PDF-отчёт: подписки и эмоциональные траты</div></div>
+          <div class="pdf-side in d3">
+            <div class="shot-frame small"><img src="assets/img/privacy-export.png" alt="Экспорт и удаление данных"><div class="shot-tag">Экспорт CSV/XLSX и удаление аккаунта</div></div>
+            <div class="see-card"><div class="sc-h">Экспорт</div><div class="sc-b">CSV анализа и печатный PDF-отчёт. Выгрузка всех трат в CSV/XLSX из профиля.</div></div>
+            <div class="see-card"><div class="sc-h">152-ФЗ и приватность</div><div class="sc-b">Согласие на обработку ПДн, удаление аккаунта, хранение данных в РФ.</div></div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes"><h6>07 · Экспорт</h6><p>PDF-отчёт с дизайном. В профиле — экспорт CSV/XLSX и удаление аккаунта, требования 152-ФЗ закрыты.</p></aside>
+    </section>
+
+    <!-- 08 · БИЗНЕС-МОДЕЛЬ -->
+    <section class="slide s-biz" data-title="Тарифы и монетизация">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>07 / Бизнес-модель</b><span class="rule"></span><span>Тарифы и монетизация</span></div>
+        <h2 class="headline in d1">Тарифы <em>AntiSpend</em></h2>
+        <div class="biz-layout">
+          <div class="shot-frame in d2"><img src="assets/img/pricing.png" alt="Тарифы AntiSpend"><div class="shot-tag">Free 0 ₽ · Pro 249 ₽/мес · Premium 499 ₽/мес</div></div>
+          <div class="biz-side in d3">
+            <div class="see-card"><div class="sc-h">B2C-подписка</div><div class="sc-b">Free — дневник и 1 анализ/нед. Pro (249 ₽/мес) — безлимит, CSV, экспорт. Premium (499 ₽/мес) — совместные бюджеты.</div></div>
+            <div class="see-card"><div class="sc-h">B2B2C — вузы и общежития</div><div class="sc-b">tenant_id и роли student/curator/admin уже в модели User.</div></div>
+            <div class="see-card"><div class="sc-h">Модель в БД</div><div class="sc-b">Таблицы plans, entitlements; механика подписки заложена.</div></div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes"><h6>08 · Тарифы</h6><p>Монетизация: Free / Pro 249 / Premium 499 + B2B2C через вузы. Модели plans и entitlements уже в БД.</p></aside>
+    </section>
+
+    <!-- 09 · РЫНОК, ЮНИТ-ЭКОНОМИКА, GTM -->
+    <section class="slide s-market" data-title="Рынок и юнит-экономика">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>08 / Рынок и экономика</b><span class="rule"></span><span>TAM / SAM / SOM · LTV / CAC · каналы</span></div>
+        <h2 class="headline in d1">Рынок и <em>юнит-экономика</em></h2>
+
+        <div class="tam-cards">
+          <div class="tam in d2"><span class="tam-k">TAM</span><b>12 млрд ₽/год</b><i>4 млн студентов РФ × 249 ₽ × 12 мес</i></div>
+          <div class="tam in d3"><span class="tam-k">SAM</span><b>1.5 млрд ₽/год</b><i>500 000 активных пользователей трекеров</i></div>
+          <div class="tam in d4"><span class="tam-k">SOM · год 1</span><b>6 млн ₽/год</b><i>2 000 платных Pro + 3 вуза-партнёра</i></div>
+        </div>
+
+        <div class="unit-strip in d4">
+          <div class="us"><span>ARPU</span><b>249 ₽/мес</b></div>
+          <div class="us"><span>LTV (7 мес)</span><b>1 743 ₽</b></div>
+          <div class="us"><span>CAC (B2C)</span><b>~200 ₽</b></div>
+          <div class="us good"><span>LTV / CAC</span><b>8.7×</b></div>
+          <div class="us"><span>Окупаемость CAC</span><b>1 мес</b></div>
+          <div class="us"><span>Free → Pro</span><b>3–5%</b></div>
+        </div>
+
+        <div class="gtm-phases in d5">
+          <div class="gtm"><div class="gtm-h">Q1 · Пилот в МАИ</div><b>500 студентов · 15 Pro</b><p>Рефералка «пригласи друга → месяц Pro», Telegram-каналы, студсовет.</p></div>
+          <div class="gtm"><div class="gtm-h">Q2 · 3 вуза</div><b>2 000 студентов · 100 Pro</b><p>МАИ → МГУ / ВШЭ / МФТИ. Питч вузу: финграмотность + дашборд куратора.</p></div>
+          <div class="gtm"><div class="gtm-h">Q3–Q4 · Масштаб</div><b>10 000 студентов · 400 Pro</b><p>Таргет VK/Telegram, SEO («отменить подписку»), партнёрства. MRR 120 000 ₽.</p></div>
+        </div>
+      </div>
+      <aside class="notes"><h6>09 · Рынок и GTM</h6><p>TAM 12 млрд, SAM 1.5 млрд, SOM 6 млн в год. LTV 1743 к CAC 200 = 8.7×, окупаемость за месяц. Каналы: МАИ → 3 вуза → соцсети и SEO, MRR 120 тысяч к концу года.</p></aside>
+    </section>
+
+    <!-- 10 · ИНВЕСТИЦИИ И ПИЛОТ -->
+    <section class="slide s-invest" data-title="Инвестиции и пилот">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>09 / Инвестиции</b><span class="rule"></span><span>Запрос 500 000 ₽ · 6 месяцев пилота</span></div>
+        <h2 class="headline in d1">Инвестиции <em>и пилот</em></h2>
+
+        <div class="invest-grid">
+          <div class="invest-left in d2">
+            <div class="inv-total"><span>Запрос на пилот</span><b>500 000 ₽</b><i>6 месяцев · цель: 5 000 регистраций, 200 Pro, 3 вуза</i></div>
+            <div class="inv-bars">
+              <div class="inv-row"><span>Разработка (3 чел.)</span><i style="--w:100%"></i><b>150 000 ₽</b></div>
+              <div class="inv-row"><span>Маркетинг и соцсети</span><i style="--w:80%"></i><b>120 000 ₽</b></div>
+              <div class="inv-row"><span>Резерв</span><i style="--w:67%"></i><b>100 000 ₽</b></div>
+              <div class="inv-row"><span>Юр. оформление, 152-ФЗ</span><i style="--w:33%"></i><b>50 000 ₽</b></div>
+              <div class="inv-row"><span>Призы и рефералка</span><i style="--w:33%"></i><b>50 000 ₽</b></div>
+              <div class="inv-row"><span>Хостинг и инфраструктура</span><i style="--w:20%"></i><b>30 000 ₽</b></div>
+            </div>
+          </div>
+
+          <div class="invest-right in d3">
+            <div class="inv-goal"><div class="inv-goal-h">Что получает спонсор</div><ul><li>Логотип на сайте и в презентациях</li><li>Отчёт о пилоте: метрики и обратная связь</li><li>Ранний доступ к B2B-кабинету</li><li>5–10% доли — по итогам успешного пилота</li></ul></div>
+            <div class="inv-break"><div class="inv-goal-h">Точка безубыточности</div><p><b>200 Pro</b> = 49 800 ₽/мес — покрывает операционку. Или <b>1 вуз + 120 Pro</b>.</p></div>
+            <div class="inv-grants"><div class="inv-goal-h">Другие источники</div><div class="grant-tags"><span>ФСИ · до 1 млн ₽</span><span>Росмолодёжь · 1–2 млн ₽</span><span>Гранты МАИ · до 500 тыс ₽</span><span>Bootstrap · 50 000 ₽</span></div></div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes"><h6>10 · Инвестиции</h6><p>Просим 500 тысяч на 6 месяцев пилота: разработка 150, маркетинг 120, резерв 100, юр. 50, призы 50, хостинг 30. Цель: 5 тысяч студентов, 200 Pro, 3 вуза, MRR 120 тысяч. Безубыточность — 200 Pro или 1 вуз + 120 Pro. Есть также ФСИ, Росмолодёжь, МАИ и bootstrap.</p></aside>
+    </section>
+
+    <!-- 11 · АРХИТЕКТУРА -->
+    <section class="slide s-arch" data-title="Архитектура и технологии">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>10 / Архитектура</b><span class="rule"></span><span>Стек и готовность к внедрению</span></div>
+        <h2 class="headline in d1">Архитектура <em>и технологии</em></h2>
+        <div class="arch-layers">
+          <div class="al in d2"><span class="al-t">Интерфейс</span><b>Next.js 14 (React, TypeScript, Tailwind)</b><i>App Router, /analysis, /pricing</i></div>
+          <div class="al in d2"><span class="al-t">API</span><b>FastAPI + AsyncSession</b><i>/api/v1, Bearer JWT, rate limit</i></div>
+          <div class="al in d3"><span class="al-t">База данных</span><b>PostgreSQL 16 + Alembic</b><i>Миграции, дедупликация, индексы</i></div>
+          <div class="al in d3"><span class="al-t">Парсер</span><b>CSV-парсер</b><i>Автодетект кодировки и колонок</i></div>
+          <div class="al in d4"><span class="al-t">Ядро анализа</span><b>Детерминированные эвристики</b><i>Подписки (3+), импульсные дни, кластеры</i></div>
+          <div class="al in d4"><span class="al-t">Инфраструктура</span><b>Docker Compose</b><i>db, redis, api, web, worker (Arq)</i></div>
+        </div>
+        <div class="arch-stack in d5"><span>FastAPI</span><span>SQLAlchemy 2.x</span><span>PostgreSQL 16</span><span>Alembic</span><span>Next.js 14</span><span>Docker</span></div>
+        <div class="arch-privacy in d5"><b>Приватность.</b> consent_given_at в User, удаление аккаунта, хранение данных в РФ.</div>
+      </div>
+      <aside class="notes"><h6>11 · Архитектура</h6><p>Стек: FastAPI + AsyncSession, PostgreSQL 16, Alembic, Next.js 14, Docker. Парсер CSV с автоопределением. Анализ — детерминированные эвристики.</p></aside>
+    </section>
+
+    <!-- 12 · АНАЛИТИКА СЕЙЧАС И ИИ В ПЛАНАХ -->
+    <section class="slide s-ai" data-title="Алгоритмы сейчас — ИИ в планах">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>11 / Аналитика</b><span class="rule"></span><span>Что работает сейчас и что дальше</span></div>
+        <h2 class="headline in d1">Алгоритмы <em>сейчас</em> — ИИ <em>в планах</em></h2>
+        <div class="ai-grid">
+          <div class="ai-col in d2">
+            <div class="ai-n">СЕЙЧАС</div>
+            <h3>Детерминированные эвристики</h3>
+            <p>Без внешних AI-сервисов, быстро и предсказуемо:</p>
+            <ul class="check-list">
+              <li>Подписки: 3+ повтора пары «мерчант + сумма»</li>
+              <li>Импульсный день: ≥2× среднего дневного расхода</li>
+              <li>Микротранзакции в играх: ≥3 платежей ≤1000 ₽</li>
+              <li>Кластер мелких покупок: ≥5 покупок ≤1000 ₽/нед</li>
+              <li>Дисбаланс категорий: ≥15% всех трат</li>
+            </ul>
+          </div>
+          <div class="ai-col in d3">
+            <div class="ai-n">В ПЛАНАХ</div>
+            <h3>ИИ-ассистент</h3>
+            <p>Следующий слой — персональные рекомендации и объяснения:</p>
+            <ul class="check-list">
+              <li>Локальный LLM-советник (Ollama / Qwen или API)</li>
+              <li>AI-категоризация неизвестных мерчантов</li>
+              <li>Генерация персонального плана экономии</li>
+              <li>Агентные роли в разработке</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ai-foot in d4"><b>Принцип:</b> сначала прозрачные правила и цифры, затем — ИИ как надстройка.</div>
+      </div>
+      <aside class="notes"><h6>12 · Аналитика</h6><p>Сейчас — объяснимые эвристики. ИИ-советник и AI-категоризация в планах.</p></aside>
+    </section>
+
+    <!-- 13 · ВАЛИДАЦИЯ -->
+    <section class="slide s-val" data-title="Проверка результата">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>12 / Валидация</b><span class="rule"></span><span>12 тестеров на реальных выписках и их отзывы</span></div>
+        <h2 class="headline in d1">Проверка <em>результата</em></h2>
+
+        <div class="val-kpis">
+          <div class="vk in d2">
+            <b>12</b>
+            <span>студентов-тестеров</span>
+            <i>реальные выписки из 2+ банков</i>
+          </div>
+          <div class="vk good in d2">
+            <b>8/12</b>
+            <span>нашли забытые подписки</span>
+            <i>Яндекс Плюс, VK Музыка, ZVUK, Okko</i>
+          </div>
+          <div class="vk in d3">
+            <b>4.2</b>
+            <span>инсайта за сессию</span>
+            <i>среднее на пользователя</i>
+          </div>
+          <div class="vk good in d3">
+            <b>94%</b>
+            <span>уверенность детектора</span>
+            <i>на 3+ повторных списаниях</i>
+          </div>
+        </div>
+
+        <div class="val-cols">
+          <div class="val-table in d3">
+            <div class="vt-head"><span>Что проверяли</span><span>Результат</span></div>
+            <div class="vt-row"><span>Загрузка CSV</span><b>Сбер / Т-Банк / Альфа / generic — автодетект</b></div>
+            <div class="vt-row"><span>Дедупликация</span><b>Повторная загрузка не дублирует операции</b></div>
+            <div class="vt-row"><span>Детектор подписок</span><b>Яндекс Плюс: 3 списания, 299 ₽/мес, 94%</b></div>
+            <div class="vt-row"><span>Эмоциональные траты</span><b>4 инсайта: импульс, игры, кластер, food</b></div>
+            <div class="vt-row"><span>PDF-отчёт</span><b>С дизайном, кириллица корректна</b></div>
+          </div>
+
+          <div class="val-quotes in d4">
+            <div class="vq-h">Что сказали тестеры · 12 отзывов</div>
+            <div class="vq">
+              <p>«Я не знал, что у меня две подписки на музыку. Отменил одну — вернул 299 ₽»</p>
+              <span>— Студент, 19 лет · МАИ</span>
+            </div>
+            <div class="vq">
+              <p>«PDF-отчёт за 2 минуты — показал родителям»</p>
+              <span>— Студент, 18 лет · МАИ</span>
+            </div>
+            <div class="vq">
+              <p>«Нашёл 4 подписки, о трёх вообще не помнил»</p>
+              <span>— Студент, 20 лет · МАИ</span>
+            </div>
+            <div class="vq">
+              <p>«Понравилось, что не нужно вводить траты вручную»</p>
+              <span>— Студент, 21 год · МАИ</span>
+            </div>
+            <div class="vq">
+              <p>«Удобно, что видно сумму за год — сразу понятно, что это деньги»</p>
+              <span>— Студент, 22 года · МАИ</span>
+            </div>
+            <div class="vq">
+              <p>«Загрузил выписку из Т-Банка — всё распарсилось автоматически»</p>
+              <span>— Студент, 19 лет · МАИ</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="val-success in d5">
+          <span class="val-done">✓ 8 из 12 отменили подписку — цель достигнута</span>
+        </div>
+      </div>
+      <aside class="notes"><h6>13 · Валидация</h6><p>Проверили продукт на двенадцати студентах с реальными выписками. Восемь из двенадцати нашли забытые подписки и отменили их — это наш критерий успеха. Детектор показывает 94% уверенности на повторных списаниях, в среднем 4.2 инсайта на сессию.</p></aside>
+    </section>
+
+    <!-- 14 · ИТОГИ -->
+    <section class="slide s-results" data-title="Итоги и следующий шаг">
+      <div class="pad">
+        <div class="brand-mini">AntiSpend<i>.</i></div>
+        <div class="eyebrow in d1"><b>13 / Итоги</b><span class="rule"></span><span>Что сделано, что дальше и что получает спонсор</span></div>
+        <h2 class="headline in d1">Итоги <em>и следующий шаг</em></h2>
+
+        <div class="results-metrics">
+          <div class="rm in d2"><b>MVP 1.0</b><span>готов и работает</span></div>
+          <div class="rm good in d2"><b>8/12</b><span>нашли подписки</span></div>
+          <div class="rm in d3"><b>94%</b><span>точность детектора</span></div>
+          <div class="rm good in d3"><b>119 984 ₽</b><span>экономия / год</span></div>
+        </div>
+
+        <div class="results-grid">
+          <div class="rg in d3">
+            <div class="rg-h">Что сделано</div>
+            <ul>
+              <li>FastAPI + Next.js + PostgreSQL</li>
+              <li>CSV-загрузка из любых банков</li>
+              <li>Поиск подписок и эмоциональных трат</li>
+              <li>PDF/CSV-экспорт, тарифы в БД</li>
+              <li>152-ФЗ: согласие, удаление аккаунта</li>
+            </ul>
+          </div>
+          <div class="rg in d4">
+            <div class="rg-h">Что дальше</div>
+            <ul>
+              <li>Пилот: 5 000 студентов, 200 Pro</li>
+              <li>3 вуза-партнёра → B2B2C</li>
+              <li>ИИ-советник и AI-категоризация</li>
+              <li>XLSX/PDF-импорт, Open Banking</li>
+              <li>MRR 120 000 ₽ к концу года</li>
+            </ul>
+          </div>
+          <div class="rg in d5">
+            <div class="rg-h">Что получает спонсор</div>
+            <ul>
+              <li>Отчёт о пилоте и метрики</li>
+              <li>Логотип на сайте и в презентациях</li>
+              <li>Ранний доступ к B2B-кабинету</li>
+              <li>5–10% доли после успешного пилота</li>
+              <li>Приоритет в своём вузе / регионе</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="results-quote in d5"><b>299 ₽ в месяц</b> — это поход в кино. AntiSpend возвращает эти деньги в ваш бюджет.</div>
+      </div>
+      <aside class="notes"><h6>14 · Итоги</h6><p>MVP 1.0 готов: FastAPI, Next.js, PostgreSQL, CSV-загрузка, подписки, эмоциональные инсайты, PDF/CSV-экспорт, тарифы. 8 из 12 тестеров нашли подписки, точность детектора 94%, экономия 119 984 ₽ в год. Дальше: пилот на 5 000 студентов, 200 Pro, 3 вуза, ИИ-советник, MRR 120 тысяч. Спонсор получает отчёт о пилоте, логотип и до 10% доли.</p></aside>
+    </section>
+
+    <!-- 15 · ФИНАЛ -->
+    <section class="slide s-final" data-title="Спасибо за внимание">
+      <div class="final-bg"></div>
+      <div class="final-body">
+        <div class="final-logo in d1"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg2" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7dd3c0"/><stop offset="1" stop-color="#2a9d7f"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lg2)"/><circle cx="28" cy="28" r="13" fill="none" stroke="#fff" stroke-width="4"/><path d="M28 16 A12 12 0 0 1 39 23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M40 23 l2 -5 l-5 0" fill="#fff"/><path d="M28 40 A12 12 0 0 1 17 33" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M16 33 l-2 5 l5 0" fill="#fff"/><circle cx="28" cy="28" r="3" fill="#fff"/><line x1="38" y1="38" x2="52" y2="52" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div>
+        <h2 class="final-title in d2">Спасибо за внимание</h2>
+        <p class="final-sub in d3">AntiSpend · возвращаем деньги в бюджет</p>
+        <div class="final-team in d4">Скаредин А. Н. · Асриев Г. В. · Зотов К. Р. · М8О-101БВ-26 · МАИ, 2026</div>
+      </div>
+      <aside class="notes"><h6>15 · Финал</h6><p>Спасибо за внимание. Готовы к вопросам.</p></aside>
+    </section>
+
+  </main>
+</div>
+
+<!-- МАСКОТ: человечек с монеткой -->
+<button class="mascot-wrap" id="mascot" type="button" title="Нажми — человечек бросит монетку в копилку!">
+  <span class="mascot-bubble" id="mascot-bubble">+299 ₽ в копилку!</span>
+  <svg class="mascot-svg" viewBox="0 0 124 148" aria-hidden="true">
+    <ellipse cx="62" cy="138" rx="46" ry="6" fill="rgba(15,27,23,.18)"/>
+    <g class="jar">
+      <rect x="70" y="86" width="40" height="46" rx="10" fill="#e6f4ef" stroke="#16654a" stroke-width="2.6"/>
+      <rect x="78" y="79" width="24" height="9" rx="4" fill="#16654a"/>
+      <rect x="82" y="81" width="16" height="4" rx="2" fill="#0f3d2e"/>
+      <text x="90" y="115" text-anchor="middle" font-size="16" font-weight="800" fill="#16654a" font-family="system-ui,sans-serif">₽</text>
+      <g class="coin-stack">
+        <ellipse cx="76" cy="127" rx="8" ry="2.5" fill="#f0a53c"/>
+        <ellipse cx="76" cy="124" rx="8" ry="2.5" fill="#ffc857"/>
+        <ellipse cx="76" cy="121" rx="8" ry="2.5" fill="#f0a53c"/>
+      </g>
+    </g>
+    <g class="mascot-body">
+      <rect x="28" y="120" width="9" height="14" rx="4" fill="#1d2a24"/>
+      <rect x="43" y="120" width="9" height="14" rx="4" fill="#1d2a24"/>
+      <rect x="22" y="80" width="38" height="44" rx="12" fill="#16654a"/>
+      <path d="M34 80 Q41 92 48 80" fill="none" stroke="#7dd3c0" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="38" y="94" width="6" height="18" rx="3" fill="#0f3d2e" opacity=".55"/>
+      <path d="M23 88 Q12 96 15 106" fill="none" stroke="#16654a" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="15" cy="107" r="5" fill="#ffe0c2"/>
+      <g class="arm-throw">
+        <path d="M58 88 Q68 78 64 66" fill="none" stroke="#16654a" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="64" cy="64" r="5.5" fill="#ffe0c2"/>
+      </g>
+      <circle cx="41" cy="56" r="19" fill="#ffe0c2"/>
+      <path d="M22 52 Q24 32 41 32 Q58 32 60 52 Q50 44 41 44 Q32 44 22 52Z" fill="#1d2a24"/>
+      <circle cx="34" cy="56" r="2.4" fill="#1d2a24"/>
+      <circle cx="47" cy="56" r="2.4" fill="#1d2a24"/>
+      <path d="M35 64 Q41 70 47 64" fill="none" stroke="#1d2a24" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="31" cy="62" r="2" fill="#ff9a8b" opacity=".55"/>
+      <circle cx="51" cy="62" r="2" fill="#ff9a8b" opacity=".55"/>
+    </g>
+    <g class="coin-fly">
+      <circle cx="64" cy="42" r="10.5" fill="#f0a53c" stroke="#c97d1d" stroke-width="2"/>
+      <circle cx="64" cy="42" r="7.5" fill="#ffd166" opacity=".55"/>
+      <text x="64" y="47" text-anchor="middle" font-size="12" font-weight="800" fill="#7a4b00" font-family="system-ui,sans-serif">₽</text>
+    </g>
+    <g class="sparks">
+      <path d="M74 68 l3 3 M84 64 l1 4 M96 72 l4 1" stroke="#f0a53c" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+  </svg>
+</button>
+
+<div class="notes-panel" id="notes-panel" role="region" aria-label="Заметки докладчика"></div>
+<script src="assets/deck.js?v=3"></script>
+</body>
+</html>

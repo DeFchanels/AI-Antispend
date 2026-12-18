@@ -6,6 +6,9 @@ import { apiFetch, getToken, clearToken } from "@/lib/api";
 import { BottomNav, ThemeToggle } from "@/components";
 import StatementUpload from "@/components/StatementUpload";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+
 type Subscription = {
   id: string;
   merchant_normalized: string;
@@ -104,7 +107,7 @@ function healthColor(score: number | null): string {
 
 function isAuthError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
-  return /\b401\b|unauthori|not authenticated/i.test(msg);
+  return /\b401\b|unauthori|not authenticated|missing token/i.test(msg);
 }
 
 function isNotFoundError(err: unknown): boolean {
@@ -114,12 +117,18 @@ function isNotFoundError(err: unknown): boolean {
 
 export default function AnalysisPage() {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [run, setRun] = useState<AnalysisRun | null>(null);
   const [showUpload, setShowUpload] = useState(false);
   const [freshImport, setFreshImport] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleError = useCallback(
     (err: unknown) => {
@@ -137,7 +146,6 @@ export default function AnalysisPage() {
     setLoading(true);
     setError(null);
     try {
-      // ОДИН запрос — /analysis/latest сразу возвращает полный AnalysisRunOut
       const data = await apiFetch<AnalysisRun>("/analysis/latest");
       setRun(data);
     } catch (err) {
@@ -148,12 +156,13 @@ export default function AnalysisPage() {
   }, [handleError]);
 
   useEffect(() => {
+    if (!mounted) return;
     if (!getToken()) {
       router.push("/login");
       return;
     }
     void loadLatest();
-  }, [router, loadLatest]);
+  }, [mounted, router, loadLatest]);
 
   async function runAnalysis() {
     setRunning(true);
@@ -172,6 +181,42 @@ export default function AnalysisPage() {
     }
   }
 
+  async function handleExport() {
+    if (!run || exporting) return;
+    setExporting(true);
+    setError(null);
+    try {
+      const token = getToken();
+      const res = await fetch(`${API_BASE}/api/v1/analysis/${run.id}/export`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (res.status === 401) {
+        clearToken();
+        router.push("/login");
+        return;
+      }
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`${res.status} ${text}`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `analysis-${run.id}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  if (!mounted) return null;
+
   const subs = run?.subscriptions ?? [];
   const insights = [...(run?.insights ?? [])].sort(
     (a, b) => b.severity - a.severity
@@ -182,6 +227,12 @@ export default function AnalysisPage() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Анализ трат</h1>
         <div className="flex items-center gap-2">
+          <a
+            href="/pricing"
+            className="rounded-xl border border-line px-3 py-1.5 text-sm text-muted transition hover:border-primary hover:text-primary"
+          >
+            Тарифы
+          </a>
           <button
             onClick={() => setShowUpload((v) => !v)}
             className="rounded-xl border border-line px-3 py-1.5 text-sm text-muted transition hover:border-primary hover:text-primary"
@@ -220,13 +271,21 @@ export default function AnalysisPage() {
         </button>
 
         {run && (
-          <a
-            href={`/api/v1/analysis/${run.id}/export`}
-            className="rounded-xl border border-line px-4 py-2.5 text-sm text-muted transition hover:border-primary hover:text-primary"
-            download
-          >
-            Экспорт CSV
-          </a>
+          <>
+            <button
+              onClick={handleExport}
+              disabled={exporting}
+              className="rounded-xl border border-line px-4 py-2.5 text-sm text-muted transition hover:border-primary hover:text-primary disabled:opacity-50"
+            >
+              {exporting ? "Экспортирую…" : "Экспорт CSV"}
+            </button>
+            <button
+              onClick={() => window.open("/analysis/print", "_blank")}
+              className="rounded-xl border border-line px-4 py-2.5 text-sm text-muted transition hover:border-primary hover:text-primary"
+            >
+              Скачать PDF
+            </button>
+          </>
         )}
       </div>
 
@@ -270,7 +329,9 @@ export default function AnalysisPage() {
                 Health score
               </div>
               <div
-                className={`mt-1 text-3xl font-bold ${healthColor(run.health_score)}`}
+                className={`mt-1 text-3xl font-bold ${healthColor(
+                  run.health_score
+                )}`}
               >
                 {run.health_score ?? "—"}
               </div>

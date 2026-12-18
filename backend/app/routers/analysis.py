@@ -1,7 +1,7 @@
 import csv
 import io
 import uuid
-
+from fastapi.responses import Response
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
@@ -125,9 +125,10 @@ async def export_analysis(
             f"{i.potential_savings:.2f}",
         ])
 
-    buf.seek(0)
-    return StreamingResponse(
-        iter([buf.getvalue()]),
+    # utf-8-sig = BOM в начале, чтобы Excel открыл кириллицу без кракозябр
+    csv_bytes = buf.getvalue().encode("utf-8-sig")
+    return Response(
+        content=csv_bytes,
         media_type="text/csv; charset=utf-8",
         headers={
             "Content-Disposition": f'attachment; filename="analysis-{analysis_id}.csv"'

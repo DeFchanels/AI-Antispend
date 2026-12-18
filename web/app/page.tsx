@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch, clearToken, getToken } from "@/lib/api";
 import { track } from "@/lib/analytics";
+import { HeroBlock } from "@/components/HeroBlock";
 import { CategoryBudget, CategoryBudgetRow } from "@/components/CategoryBudgets";
 import {
   BottomNav,
@@ -195,6 +196,7 @@ export default function Home() {
 
   return (
     <main className="min-h-dvh max-w-2xl mx-auto p-4 pb-32">
+      <HeroBlock />
       <header className="flex items-center justify-between mb-6">
         <div>
           <p className="text-muted text-sm capitalize">{todayLabel}</p>

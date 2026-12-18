@@ -9,6 +9,11 @@ KNOWN_SUBSCRIPTIONS: dict[str, dict] = {
                 "hint": "Страница подписки в аккаунте."},
     "yandex plus": {"display": "Яндекс Плюс", "cancel_url": "https://plus.yandex.ru/",
                     "hint": "Управление подпиской в Плюсе."},
+    "plus": {
+    "display": "Яндекс Плюс",
+    "cancel_url": "https://plus.yandex.ru/",
+    "hint": "Управление подпиской в Плюсе.",
+},
     "apple": {"display": "Apple", "cancel_url": "https://apps.apple.com/account/subscriptions",
               "hint": "Настройки iPhone → Apple ID → Подписки."},
     "google play": {"display": "Google Play", "cancel_url": "https://play.google.com/store/account/subscriptions",
