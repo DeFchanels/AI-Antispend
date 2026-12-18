@@ -140,7 +140,6 @@ docker compose down -v
 | Хранилище | `MINIO_*` | Доступ к S3-совместимому хранилищу |
 | Почта | `SMTP_*` | Отправка email-напоминаний |
 | Push | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web Push-уведомления |
-| AI | `OLLAMA_*` | Опциональная категоризация через Ollama |
 
 > **Никогда не коммить `.env`.** В репозитории хранится только `.env.example` без секретов.
 
