@@ -8,6 +8,7 @@ from app.config import settings
 from app.rate_limit import limiter
 from app.routers import (
     admin,
+    analysis,
     auth,
     budget,
     categories,
@@ -21,6 +22,7 @@ from app.routers import (
     me,
     push,
     reminders,
+    statements,   # ← добавить
     transactions,
 )
 
@@ -73,6 +75,8 @@ app.include_router(events.router, prefix="/api/v1")
 app.include_router(push.router, prefix="/api/v1")
 app.include_router(cron.router, prefix="/api/v1")
 app.include_router(admin.router, prefix="/api/v1")
+app.include_router(analysis.router, prefix="/api/v1")
+app.include_router(statements.router, prefix="/api/v1")
 
 
 @app.get("/health")

@@ -200,3 +200,120 @@ class CategoryBudget(Base):
     category_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("categories.id", ondelete="CASCADE"))
     amount: Mapped[float] = mapped_column(Numeric(14, 2))
     period: Mapped[str] = mapped_column(String(12), default="month")
+
+
+# ============================================================================
+# Analysis feature (subscriptions + emotional purchases)
+# ============================================================================
+
+
+class AnalysisRun(Base):
+    __tablename__ = "analysis_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    period_start: Mapped[date | None] = mapped_column(Date, nullable=True)
+    period_end: Mapped[date | None] = mapped_column(Date, nullable=True)
+    txns_count: Mapped[int] = mapped_column(default=0)
+    total_spend: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    subscriptions_monthly_cost: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    subscriptions_annual_cost: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    emotional_total: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    potential_monthly_savings: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    potential_annual_savings: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    health_score: Mapped[int | None] = mapped_column(nullable=True)
+    summary: Mapped[dict] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    subscriptions: Mapped[list["DetectedSubscription"]] = relationship(
+        back_populates="analysis", cascade="all, delete-orphan"
+    )
+    insights: Mapped[list["EmotionalPurchaseInsight"]] = relationship(
+        back_populates="analysis", cascade="all, delete-orphan"
+    )
+
+
+class DetectedSubscription(Base):
+    __tablename__ = "detected_subscriptions"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    analysis_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analysis_runs.id", ondelete="CASCADE"), index=True
+    )
+    merchant_normalized: Mapped[str] = mapped_column(String(255))
+    merchant_display: Mapped[str] = mapped_column(String(255))
+    amount: Mapped[float] = mapped_column(Numeric(14, 2))
+    currency: Mapped[str] = mapped_column(String(3), default="RUB")
+    interval: Mapped[str] = mapped_column(String(16))
+    interval_days: Mapped[int]
+    occurrences: Mapped[int]
+    first_charge_on: Mapped[date] = mapped_column(Date)
+    last_charge_on: Mapped[date] = mapped_column(Date)
+    next_charge_eta: Mapped[date | None] = mapped_column(Date, nullable=True)
+    annual_cost: Mapped[float] = mapped_column(Numeric(14, 2))
+    confidence: Mapped[float] = mapped_column(Numeric(4, 3))
+    is_known_service: Mapped[bool] = mapped_column(default=False)
+    cancel_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    cancellation_hint: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    analysis: Mapped["AnalysisRun"] = relationship(back_populates="subscriptions")
+
+
+class EmotionalPurchaseInsight(Base):
+    __tablename__ = "emotional_purchase_insights"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    analysis_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analysis_runs.id", ondelete="CASCADE"), index=True
+    )
+    pattern_type: Mapped[str] = mapped_column(String(64))
+    severity: Mapped[int]
+    score: Mapped[float] = mapped_column(Numeric(4, 3))
+    title: Mapped[str] = mapped_column(String(255))
+    description: Mapped[str] = mapped_column(Text)
+    amount: Mapped[float] = mapped_column(Numeric(14, 2))
+    potential_savings: Mapped[float] = mapped_column(Numeric(14, 2))
+    evidence: Mapped[dict] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    analysis: Mapped["AnalysisRun"] = relationship(back_populates="insights")
+
+
+# ============================================================================
+# Statements (загрузка банковских выписок)
+# ============================================================================
+
+
+class Statement(Base):
+    __tablename__ = "statements"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    filename: Mapped[str] = mapped_column(String(512))
+    file_format: Mapped[str] = mapped_column(String(16))  # csv
+    bank: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    period_start: Mapped[date | None] = mapped_column(Date, nullable=True)
+    period_end: Mapped[date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="pending")  # pending | parsed | failed
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    transactions_count: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

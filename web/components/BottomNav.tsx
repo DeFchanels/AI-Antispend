@@ -4,16 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const items = [
-  { href: "/", label: "Сегодня", icon: "◐" },
-  { href: "/goals", label: "Цели", icon: "◯" },
-  { href: "/profile", label: "Профиль", icon: "◉" },
+  { href: "/", label: "Сегодня", icon: "📅" },
+  { href: "/goals", label: "Цели", icon: "🎯" },
+  { href: "/analysis", label: "Анализ", icon: "📊" },
+  { href: "/profile", label: "Профиль", icon: "👤" },
 ];
 
 export function BottomNav() {
   const pathname = usePathname();
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-line">
-      <div className="max-w-2xl mx-auto grid grid-cols-2">
+      <div className="max-w-2xl mx-auto grid grid-cols-4">
         {items.map((item) => {
           const active = pathname === item.href;
           return (

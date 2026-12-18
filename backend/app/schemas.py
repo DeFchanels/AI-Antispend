@@ -241,3 +241,105 @@ class CategoryBudgetOut(BaseModel):
     amount: float
     period: Literal["month"]
     spent: float
+
+# ============================================================================
+# Analysis schemas
+# ============================================================================
+
+import uuid as _uuid
+from datetime import date as _date, datetime as _dt
+from decimal import Decimal as _Decimal
+from typing import Any as _Any
+
+from pydantic import BaseModel as _BM, ConfigDict as _CD, Field as _F
+
+
+class SubscriptionOut(_BM):
+    model_config = _CD(from_attributes=True)
+
+    id: _uuid.UUID
+    merchant_normalized: str
+    merchant_display: str
+    amount: _Decimal
+    currency: str
+    interval: str
+    interval_days: int
+    occurrences: int
+    first_charge_on: _date
+    last_charge_on: _date
+    next_charge_eta: _date | None
+    annual_cost: _Decimal
+    confidence: _Decimal
+    is_known_service: bool
+    cancel_url: str | None
+    cancellation_hint: str | None
+
+
+class InsightOut(_BM):
+    model_config = _CD(from_attributes=True)
+
+    id: _uuid.UUID
+    pattern_type: str
+    severity: int
+    score: _Decimal
+    title: str
+    description: str
+    amount: _Decimal
+    potential_savings: _Decimal
+    evidence: dict[str, _Any]
+
+
+class AnalysisRunOut(_BM):
+    model_config = _CD(from_attributes=True)
+
+    id: _uuid.UUID
+    period_start: _date | None
+    period_end: _date | None
+    txns_count: int
+    total_spend: _Decimal
+    subscriptions_monthly_cost: _Decimal
+    subscriptions_annual_cost: _Decimal
+    emotional_total: _Decimal
+    potential_monthly_savings: _Decimal
+    potential_annual_savings: _Decimal
+    health_score: int | None
+    summary: dict[str, _Any]
+    created_at: _dt
+    subscriptions: list[SubscriptionOut] = _F(default_factory=list)
+    insights: list[InsightOut] = _F(default_factory=list)
+
+
+class RunAnalysisRequest(_BM):
+    period_start: _date | None = None
+    period_end: _date | None = None
+
+# ============================================================================
+# Statements schemas
+# ============================================================================
+
+
+class StatementOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    filename: str
+    file_format: str
+    bank: str | None = None
+    period_start: date | None = None
+    period_end: date | None = None
+    status: str
+    error: str | None = None
+    transactions_count: int
+    created_at: datetime
+
+
+class StatementUploadResponse(BaseModel):
+    statement: StatementOut
+    imported_count: int
+    skipped_count: int
+    warnings: list[str] = []
+
+
+class StatementImportRequest(BaseModel):
+    filename: str
+    content_base64: str
