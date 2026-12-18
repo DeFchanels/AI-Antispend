@@ -1,17 +1,15 @@
-import base64
-import binascii
 import uuid
-from collections import Counter
+from datetime import datetime, timezone
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_db
 from app.deps import get_current_user
-from app.models import Category, Statement, Transaction
-from app.schemas import StatementImportRequest, StatementOut, StatementUploadResponse
+from app.models import Category, Statement, Transaction, User
+from app.schemas import StatementOut, StatementUploadResponse
 from app.services.category_classifier import classify_category
 from app.services.merchant_normalizer import normalize_merchant
 from app.services.statement_parser import parse_csv
@@ -31,9 +29,6 @@ def _key(spent_on, amount, merchant: str | None):
 
 
 async def _category_map(db: AsyncSession, user_id) -> dict[str, uuid.UUID]:
-    slug_col = getattr(Category, "slug", None)
-    if slug_col is None:
-        return {}
     stmt = select(Category)
     owner_col = getattr(Category, "user_id", None)
     if owner_col is not None:
@@ -47,27 +42,27 @@ async def _category_map(db: AsyncSession, user_id) -> dict[str, uuid.UUID]:
     return result
 
 
-@router.post("/import", response_model=StatementUploadResponse)
-async def import_statement(
-    payload: StatementImportRequest,
+@router.post("/upload", response_model=StatementUploadResponse)
+async def upload_statement(
+    file: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
-    user=Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
-    filename = (payload.filename or "statement.csv").strip()[:512]
+    if not file.filename:
+        raise HTTPException(400, "Нет имени файла")
+    filename = file.filename.strip()[:512]
     if not filename.lower().endswith(".csv"):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Поддерживается только CSV")
+        raise HTTPException(400, "Поддерживается только CSV")
 
-    try:
-        data = base64.b64decode(payload.content_base64, validate=True)
-    except (binascii.Error, ValueError):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Файл повреждён при передаче")
+    data = await file.read()
     if not data:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Файл пустой")
+        raise HTTPException(400, "Файл пустой")
     if len(data) > MAX_BYTES:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Файл больше 5 МБ")
+        raise HTTPException(413, "Файл больше 5 МБ")
 
     statement = Statement(
         user_id=user.id,
+        tenant_id=getattr(user, "tenant_id", None),
         filename=filename,
         file_format="csv",
         status="pending",
@@ -82,7 +77,7 @@ async def import_statement(
         statement.status = "failed"
         statement.error = str(exc)[:2000]
         await db.commit()
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Не удалось разобрать файл: {exc}")
+        raise HTTPException(422, f"Не удалось разобрать файл: {exc}") from exc
 
     if not parsed.transactions:
         msg = "; ".join(parsed.warnings) or "В файле не найдено операций"
@@ -90,7 +85,7 @@ async def import_statement(
         statement.bank = parsed.bank
         statement.error = msg[:2000]
         await db.commit()
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, msg)
+        raise HTTPException(422, msg)
 
     existing_rows = (
         await db.execute(
@@ -100,43 +95,50 @@ async def import_statement(
             )
         )
     ).all()
-    existing = Counter(_key(r.spent_on, r.amount, r.merchant) for r in existing_rows)
+    existing_keys = {_key(r[0], r[1], r[2]) for r in existing_rows}
 
-    categories = await _category_map(db, user.id)
-
+    cats = await _category_map(db, user.id)
     imported = 0
     skipped = 0
-    dates = []
-    for tx in parsed.transactions:
-        if tx.is_income:
+    dates: list = []
+
+    for pt in parsed.transactions:
+        if pt.is_income:
             skipped += 1
             continue
-        key = _key(tx.spent_on, tx.amount, tx.merchant)
-        if existing[key] > 0:
-            existing[key] -= 1
+
+        key = _key(pt.spent_on, pt.amount, pt.merchant)
+        if key in existing_keys:
             skipped += 1
             continue
-        slug = classify_category(_norm(tx.merchant))
+
+        merchant_norm = normalize_merchant(pt.merchant)
+        cat_slug = classify_category(merchant_norm)
+        category_id = cats.get(cat_slug)
+
         db.add(
             Transaction(
                 user_id=user.id,
-                amount=tx.amount,
-                spent_on=tx.spent_on,
-                merchant=tx.merchant[:255],
-                note=None,
-                category_id=categories.get(slug),
+                tenant_id=getattr(user, "tenant_id", None),
+                category_id=category_id,
+                amount=pt.amount,
+                currency="RUB",
+                spent_on=pt.spent_on,
+                merchant=merchant_norm,
+                note=getattr(pt, "bank_category", None),
                 source="import",
             )
         )
+        existing_keys.add(key)
         imported += 1
-        dates.append(tx.spent_on)
+        dates.append(pt.spent_on)
 
-    all_dates = [t.spent_on for t in parsed.transactions]
     statement.status = "parsed"
     statement.bank = parsed.bank
     statement.transactions_count = imported
-    statement.period_start = min(all_dates)
-    statement.period_end = max(all_dates)
+    if dates:
+        statement.period_start = min(dates)
+        statement.period_end = max(dates)
 
     await db.commit()
     await db.refresh(statement)
@@ -151,32 +153,31 @@ async def import_statement(
 
 @router.get("", response_model=list[StatementOut])
 async def list_statements(
-    limit: int = 50,
     db: AsyncSession = Depends(get_db),
-    user=Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
-    rows = (
-        await db.execute(
-            select(Statement)
-            .where(Statement.user_id == user.id)
-            .order_by(Statement.created_at.desc())
-            .limit(min(max(limit, 1), 200))
-        )
-    ).scalars().all()
-    return [StatementOut.model_validate(s) for s in rows]
+    result = await db.execute(
+        select(Statement)
+        .where(Statement.user_id == user.id)
+        .order_by(Statement.created_at.desc())
+        .limit(50)
+    )
+    return list(result.scalars().all())
 
 
 @router.get("/{statement_id}", response_model=StatementOut)
 async def get_statement(
     statement_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    user=Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
-    s = (
-        await db.execute(
-            select(Statement).where(Statement.id == statement_id, Statement.user_id == user.id)
+    result = await db.execute(
+        select(Statement).where(
+            Statement.id == statement_id,
+            Statement.user_id == user.id,
         )
-    ).scalar_one_or_none()
-    if s is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Выписка не найдена")
-    return StatementOut.model_validate(s)
+    )
+    statement = result.scalar_one_or_none()
+    if statement is None:
+        raise HTTPException(404, "Выписка не найдена")
+    return statement

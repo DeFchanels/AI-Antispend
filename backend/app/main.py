@@ -8,6 +8,7 @@ from app.config import settings
 from app.rate_limit import limiter
 from app.routers import (
     admin,
+    admin_analytics,
     analysis,
     auth,
     budget,
@@ -22,7 +23,7 @@ from app.routers import (
     me,
     push,
     reminders,
-    statements,   # ← добавить
+    statements,
     transactions,
 )
 
@@ -30,7 +31,7 @@ app = FastAPI(title="AntiSpend API", version="0.1.0")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 Instrumentator(excluded_handlers=["/health", "/metrics"]).instrument(app).expose(
-    app, include_in_schema=False,
+    app, include_in_schema=False
 )
 
 
@@ -51,6 +52,7 @@ async def security_headers(request: Request, call_next):
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
     return response
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -75,6 +77,7 @@ app.include_router(events.router, prefix="/api/v1")
 app.include_router(push.router, prefix="/api/v1")
 app.include_router(cron.router, prefix="/api/v1")
 app.include_router(admin.router, prefix="/api/v1")
+app.include_router(admin_analytics.router, prefix="/api/v1")
 app.include_router(analysis.router, prefix="/api/v1")
 app.include_router(statements.router, prefix="/api/v1")
 

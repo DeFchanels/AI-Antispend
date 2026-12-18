@@ -3,31 +3,31 @@
 @tailwind utilities;
 
 :root {
-  --bg: 250 250 247;
+  --bg: 245 245 240;
   --surface: 255 255 255;
-  --ink: 28 27 25;
-  --muted: 107 104 98;
-  --line: 232 229 222;
-  --primary: 47 107 79;
+  --ink: 24 24 22;
+  --muted: 110 110 100;
+  --line: 228 228 220;
+  --primary: 22 101 72;
   --primary-ink: 255 255 255;
-  --accent: 232 161 58;
-  --accent-ink: 28 27 25;
-  --danger: 180 84 62;
-  --success: 62 142 106;
+  --accent: 240 165 60;
+  --accent-ink: 24 24 22;
+  --danger: 190 70 55;
+  --success: 60 140 100;
 }
 
 .dark {
-  --bg: 20 20 15;
-  --surface: 30 30 24;
-  --ink: 241 239 233;
-  --muted: 169 165 155;
-  --line: 44 44 36;
-  --primary: 107 191 149;
-  --primary-ink: 20 20 15;
-  --accent: 240 180 91;
-  --accent-ink: 20 20 15;
-  --danger: 226 128 107;
-  --success: 123 209 165;
+  --bg: 18 18 14;
+  --surface: 28 28 22;
+  --ink: 240 238 230;
+  --muted: 165 165 155;
+  --line: 45 45 38;
+  --primary: 100 195 145;
+  --primary-ink: 18 18 14;
+  --accent: 245 185 90;
+  --accent-ink: 18 18 14;
+  --danger: 230 125 105;
+  --success: 120 205 160;
 }
 
 html,
@@ -45,6 +45,7 @@ body {
 html {
   color-scheme: light;
 }
+
 html.dark {
   color-scheme: dark;
 }

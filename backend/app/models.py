@@ -1,7 +1,16 @@
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    Date,
+    DateTime,
+    ForeignKey,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -25,9 +34,16 @@ class User(Base):
     ai_requests_today: Mapped[int] = mapped_column(default=0, server_default="0")
     last_ai_reset_date: Mapped[date | None] = mapped_column(Date, nullable=True)
 
+    # --- мультитенантность / роли / согласие ---
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), default=_uuid, server_default=func.gen_random_uuid(), index=True
+    )
+    role: Mapped[str] = mapped_column(String(16), default="student", server_default="student")
+    consent_given_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
     entitlements: Mapped[list["Entitlement"]] = relationship(back_populates="user")
     onboarding_completed_at: Mapped[datetime | None] = mapped_column(
-    DateTime(timezone=True), nullable=True
+        DateTime(timezone=True), nullable=True
     )
 
 
@@ -86,6 +102,7 @@ class Transaction(Base):
     merchant: Mapped[str | None] = mapped_column(String(120), nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     source: Mapped[str] = mapped_column(String(16), default="manual")
+    tenant_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), index=True, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -111,6 +128,7 @@ class AuditLog(Base):
         DateTime(timezone=True), server_default=func.now(), index=True
     )
 
+
 class Budget(Base):
     __tablename__ = "budgets"
     __table_args__ = (UniqueConstraint("user_id", "period", name="uq_budget_user_period"),)
@@ -119,7 +137,7 @@ class Budget(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
-    period: Mapped[str] = mapped_column(String(16), default="month")  # month | week
+    period: Mapped[str] = mapped_column(String(16), default="month")
     amount: Mapped[float] = mapped_column(Numeric(14, 2))
     currency: Mapped[str] = mapped_column(String(3), default="RUB")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -151,7 +169,7 @@ class ReminderSetting(Base):
         ForeignKey("users.id", ondelete="CASCADE"), index=True, unique=True
     )
     enabled: Mapped[bool] = mapped_column(default=False)
-    hour: Mapped[int] = mapped_column(default=20)  # 0..23
+    hour: Mapped[int] = mapped_column(default=20)
     last_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
@@ -166,7 +184,7 @@ class ImportJob(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
-    status: Mapped[str] = mapped_column(String(16), default="ready")  # ready | committed | error
+    status: Mapped[str] = mapped_column(String(16), default="ready")
     original_filename: Mapped[str] = mapped_column(String(255))
     mime: Mapped[str] = mapped_column(String(128))
     rows_total: Mapped[int] = mapped_column(default=0)
@@ -177,6 +195,7 @@ class ImportJob(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
 
 class PushSubscription(Base):
     __tablename__ = "push_subscriptions"
@@ -203,7 +222,7 @@ class CategoryBudget(Base):
 
 
 # ============================================================================
-# Analysis feature (subscriptions + emotional purchases)
+# Analysis / statements
 # ============================================================================
 
 
@@ -214,6 +233,7 @@ class AnalysisRun(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
+    tenant_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), index=True, nullable=True)
     period_start: Mapped[date | None] = mapped_column(Date, nullable=True)
     period_end: Mapped[date | None] = mapped_column(Date, nullable=True)
     txns_count: Mapped[int] = mapped_column(default=0)
@@ -294,11 +314,6 @@ class EmotionalPurchaseInsight(Base):
     analysis: Mapped["AnalysisRun"] = relationship(back_populates="insights")
 
 
-# ============================================================================
-# Statements (загрузка банковских выписок)
-# ============================================================================
-
-
 class Statement(Base):
     __tablename__ = "statements"
 
@@ -306,12 +321,13 @@ class Statement(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
+    tenant_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), index=True, nullable=True)
     filename: Mapped[str] = mapped_column(String(512))
-    file_format: Mapped[str] = mapped_column(String(16))  # csv
+    file_format: Mapped[str] = mapped_column(String(16))
     bank: Mapped[str | None] = mapped_column(String(64), nullable=True)
     period_start: Mapped[date | None] = mapped_column(Date, nullable=True)
     period_end: Mapped[date | None] = mapped_column(Date, nullable=True)
-    status: Mapped[str] = mapped_column(String(16), default="pending")  # pending | parsed | failed
+    status: Mapped[str] = mapped_column(String(16), default="pending")
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     transactions_count: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = mapped_column(

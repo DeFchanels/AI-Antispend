@@ -1,6 +1,9 @@
+import csv
+import io
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -35,12 +38,9 @@ async def run(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    analysis = await run_analysis(
-        db, user.id, body.period_start, body.period_end,
-    )
+    analysis = await run_analysis(db, user.id, body.period_start, body.period_end)
     analysis_id = analysis.id
     await db.commit()
-    # expire_on_commit=True → перезапрашиваем с eager-загрузкой связей
     return await _load_with_relations(db, analysis_id)
 
 
@@ -93,3 +93,43 @@ async def get_one(
     if analysis is None:
         raise HTTPException(404, "Анализ не найден")
     return analysis
+
+
+@router.get("/{analysis_id}/export")
+async def export_analysis(
+    analysis_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    analysis = await get_one(analysis_id, db, user)
+
+    buf = io.StringIO()
+    writer = csv.writer(buf, delimiter=";")
+    writer.writerow(["Тип", "Название", "Сумма", "Период/Описание", "Экономия"])
+
+    for s in analysis.subscriptions:
+        writer.writerow([
+            "Подписка",
+            s.merchant_display,
+            f"{s.amount:.2f}",
+            f"{s.interval} × {s.occurrences}",
+            f"{s.annual_cost:.2f}",
+        ])
+
+    for i in analysis.insights:
+        writer.writerow([
+            "Эмоциональная трата",
+            i.title,
+            f"{i.amount:.2f}",
+            i.description,
+            f"{i.potential_savings:.2f}",
+        ])
+
+    buf.seek(0)
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="analysis-{analysis_id}.csv"'
+        },
+    )

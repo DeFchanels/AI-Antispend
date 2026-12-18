@@ -12,7 +12,7 @@ class MagicLinkRequest(BaseModel):
 
 class MagicLinkResponse(BaseModel):
     ok: bool
-    dev_token: str | None = None  # только в dev
+    dev_token: str | None = None
 
 
 class ConsumeRequest(BaseModel):
@@ -31,6 +31,8 @@ class UserOut(BaseModel):
     features: list[str]
     ai_enabled: bool = True
     onboarding_completed_at: datetime | None = None
+    tenant_id: uuid.UUID | None = None
+    role: str = "student"
 
 
 class CategoryOut(BaseModel):
@@ -40,7 +42,6 @@ class CategoryOut(BaseModel):
     icon: str
     color: str
     is_default: bool
-
     model_config = {"from_attributes": True}
 
 
@@ -69,8 +70,8 @@ class TransactionOut(BaseModel):
     note: str | None
     source: str
     created_at: datetime
-
     model_config = {"from_attributes": True}
+
 
 class BudgetOut(BaseModel):
     id: uuid.UUID
@@ -78,7 +79,6 @@ class BudgetOut(BaseModel):
     amount: float
     currency: str
     updated_at: datetime
-
     model_config = {"from_attributes": True}
 
 
@@ -96,7 +96,6 @@ class GoalOut(BaseModel):
     currency: str
     deadline: date | None
     created_at: datetime
-
     model_config = {"from_attributes": True}
 
 
@@ -111,25 +110,28 @@ class OnboardingCompleteOut(BaseModel):
     ok: bool
     completed_at: datetime
 
+
 class InsightOut(BaseModel):
     id: str
     type: str
     title: str
     description: str
-    severity: str  # info | success | warning | danger
+    severity: str
     meta: dict = {}
+
 
 class GoalContribute(BaseModel):
     amount: float = Field(gt=0)
+
 
 class StreakOut(BaseModel):
     days: int
     last_date: date | None
 
+
 class ReminderSettingsOut(BaseModel):
     enabled: bool
     hour: int
-
     model_config = {"from_attributes": True}
 
 
@@ -141,6 +143,7 @@ class ReminderSettingsUpsert(BaseModel):
 class ReminderDueOut(BaseModel):
     due: bool
     reason: str | None = None
+
 
 class TransactionListOut(BaseModel):
     items: list[TransactionOut]
@@ -182,11 +185,131 @@ class ImportMapping(BaseModel):
     merchant: str | None = None
     note: str | None = None
 
-    @model_validator(mode="after")
-    def require_expense_column(self):
-        if not (self.amount or self.debit):
-            raise ValueError("Укажите колонку суммы или расхода")
-        return self
+
+# ============================================================================
+# Analysis / statements schemas
+# ============================================================================
+
+
+class SubscriptionOut(BaseModel):
+    id: uuid.UUID
+    merchant_normalized: str
+    merchant_display: str
+    amount: Decimal
+    currency: str
+    interval: str
+    interval_days: int
+    occurrences: int
+    first_charge_on: date
+    last_charge_on: date
+    next_charge_eta: date | None
+    annual_cost: Decimal
+    confidence: Decimal
+    is_known_service: bool
+    cancel_url: str | None
+    cancellation_hint: str | None
+
+    model_config = {"from_attributes": True}
+
+
+class AnalysisInsightOut(BaseModel):
+    id: uuid.UUID
+    pattern_type: str
+    severity: int
+    score: Decimal
+    title: str
+    description: str
+    amount: Decimal
+    potential_savings: Decimal
+    evidence: dict
+
+    model_config = {"from_attributes": True}
+
+
+class AnalysisRunOut(BaseModel):
+    id: uuid.UUID
+    period_start: date | None
+    period_end: date | None
+    txns_count: int
+    total_spend: Decimal
+    subscriptions_monthly_cost: Decimal
+    subscriptions_annual_cost: Decimal
+    emotional_total: Decimal
+    potential_monthly_savings: Decimal
+    potential_annual_savings: Decimal
+    health_score: int | None
+    summary: dict
+    created_at: datetime
+    subscriptions: list[SubscriptionOut] = []
+    insights: list[AnalysisInsightOut] = []
+
+    model_config = {"from_attributes": True}
+
+
+class RunAnalysisRequest(BaseModel):
+    period_start: date | None = None
+    period_end: date | None = None
+
+
+class StatementOut(BaseModel):
+    id: uuid.UUID
+    filename: str
+    file_format: str
+    bank: str | None
+    period_start: date | None
+    period_end: date | None
+    status: str
+    error: str | None
+    transactions_count: int
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class StatementUploadResponse(BaseModel):
+    statement: StatementOut
+    imported_count: int
+    skipped_count: int
+    warnings: list[str] = []
+
+
+class AdminAnalysisStats(BaseModel):
+    total_runs: int
+    avg_health_score: float | None
+    top_subscriptions: list[dict]
+
+
+
+# ============================================================================
+# Дополнения: category_budgets, events, import_jobs, push
+# ============================================================================
+
+
+class CategoryBudgetOut(BaseModel):
+    id: uuid.UUID
+    category_id: uuid.UUID
+    amount: float
+    period: str
+
+    model_config = {"from_attributes": True}
+
+
+class CategoryBudgetUpsert(BaseModel):
+    amount: float = Field(gt=0)
+    period: str = "month"
+
+
+class EventProps(BaseModel):
+    model_config = {"extra": "allow"}
+
+    source: str | None = None
+    page: str | None = None
+    referrer: str | None = None
+
+
+class TrackEventRequest(BaseModel):
+    event: str = Field(min_length=1, max_length=128)
+    props: EventProps = Field(default_factory=EventProps)
 
 
 class ImportCommitRequest(BaseModel):
@@ -198,148 +321,19 @@ class ImportCommitRequest(BaseModel):
 class ImportCommitResult(BaseModel):
     imported: int
     skipped: int
-    errors: list[str] = Field(default_factory=list)
+    errors: list[str] = []
     auto_categorized: int = 0
 
 
-class TrackEventProps(BaseModel):
-    step: int | None = Field(default=None, ge=1, le=3)
-    format: Literal["csv", "xlsx", "pdf"] | None = None
-    imported: int | None = Field(default=None, ge=0, le=5000)
-    auto_categorized: int | None = Field(default=None, ge=0, le=5000)
-
-
-class TrackEventRequest(BaseModel):
-    event: Literal[
-        "app_opened", "onboarding_step_viewed", "import_upload_started",
-        "import_commit_success", "insights_page_opened", "profile_opened",
-    ]
-    props: TrackEventProps = Field(default_factory=TrackEventProps)
-
-
 class PushKeys(BaseModel):
-    p256dh: str = Field(min_length=86, max_length=88, pattern=r"^[A-Za-z0-9_-]+={0,2}$")
-    auth: str = Field(min_length=22, max_length=24, pattern=r"^[A-Za-z0-9_-]+={0,2}$")
+    p256dh: str
+    auth: str
 
 
-class PushEndpoint(BaseModel):
-    endpoint: str = Field(min_length=1, max_length=1024)
-
-
-class PushSubscriptionIn(PushEndpoint):
+class PushSubscriptionIn(BaseModel):
+    endpoint: str
     keys: PushKeys
 
 
-class CategoryBudgetUpsert(BaseModel):
-    amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
-    period: Literal["month"] = "month"
-
-
-class CategoryBudgetOut(BaseModel):
-    category_id: uuid.UUID
-    category_name: str
-    amount: float
-    period: Literal["month"]
-    spent: float
-
-# ============================================================================
-# Analysis schemas
-# ============================================================================
-
-import uuid as _uuid
-from datetime import date as _date, datetime as _dt
-from decimal import Decimal as _Decimal
-from typing import Any as _Any
-
-from pydantic import BaseModel as _BM, ConfigDict as _CD, Field as _F
-
-
-class SubscriptionOut(_BM):
-    model_config = _CD(from_attributes=True)
-
-    id: _uuid.UUID
-    merchant_normalized: str
-    merchant_display: str
-    amount: _Decimal
-    currency: str
-    interval: str
-    interval_days: int
-    occurrences: int
-    first_charge_on: _date
-    last_charge_on: _date
-    next_charge_eta: _date | None
-    annual_cost: _Decimal
-    confidence: _Decimal
-    is_known_service: bool
-    cancel_url: str | None
-    cancellation_hint: str | None
-
-
-class InsightOut(_BM):
-    model_config = _CD(from_attributes=True)
-
-    id: _uuid.UUID
-    pattern_type: str
-    severity: int
-    score: _Decimal
-    title: str
-    description: str
-    amount: _Decimal
-    potential_savings: _Decimal
-    evidence: dict[str, _Any]
-
-
-class AnalysisRunOut(_BM):
-    model_config = _CD(from_attributes=True)
-
-    id: _uuid.UUID
-    period_start: _date | None
-    period_end: _date | None
-    txns_count: int
-    total_spend: _Decimal
-    subscriptions_monthly_cost: _Decimal
-    subscriptions_annual_cost: _Decimal
-    emotional_total: _Decimal
-    potential_monthly_savings: _Decimal
-    potential_annual_savings: _Decimal
-    health_score: int | None
-    summary: dict[str, _Any]
-    created_at: _dt
-    subscriptions: list[SubscriptionOut] = _F(default_factory=list)
-    insights: list[InsightOut] = _F(default_factory=list)
-
-
-class RunAnalysisRequest(_BM):
-    period_start: _date | None = None
-    period_end: _date | None = None
-
-# ============================================================================
-# Statements schemas
-# ============================================================================
-
-
-class StatementOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: UUID
-    filename: str
-    file_format: str
-    bank: str | None = None
-    period_start: date | None = None
-    period_end: date | None = None
-    status: str
-    error: str | None = None
-    transactions_count: int
-    created_at: datetime
-
-
-class StatementUploadResponse(BaseModel):
-    statement: StatementOut
-    imported_count: int
-    skipped_count: int
-    warnings: list[str] = []
-
-
-class StatementImportRequest(BaseModel):
-    filename: str
-    content_base64: str
+class PushEndpoint(BaseModel):
+    endpoint: str
